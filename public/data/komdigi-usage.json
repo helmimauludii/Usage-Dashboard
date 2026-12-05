@@ -9,8 +9,8 @@
     "contractStartMonth": "2026-01",
     "active": true
   },
-  "asOfDate": "2026-12-04",
-  "generatedAt": "2026-12-04T02:39:24.540Z",
+  "asOfDate": "2026-12-05",
+  "generatedAt": "2026-12-05T09:40:27.117Z",
   "sourceFiles": [
     "YTD 2026-Summary-2026-07-06.csv",
     "Daily Usage Komdigi-Summary-2026-07-06.csv",
@@ -354,7 +354,10 @@
     "Daily Usage Komdigi-CP Code data-2026-11-30.csv",
     "Daily Usage Komdigi-Summary-2026-12-04.csv",
     "Daily Usage Komdigi-Daily usage-2026-12-04.csv",
-    "Daily Usage Komdigi-CP Code data-2026-12-04.csv"
+    "Daily Usage Komdigi-CP Code data-2026-12-04.csv",
+    "Daily Usage Komdigi-Summary-2026-12-05.csv",
+    "Daily Usage Komdigi-Daily usage-2026-12-05.csv",
+    "Daily Usage Komdigi-CP Code data-2026-12-05.csv"
   ],
   "monthly": [
     {
@@ -474,8 +477,8 @@
       "p95Mbps": 14.849,
       "peakMbps": 66.88,
       "dataStatus": "Collecting Data",
-      "sourceFile": "Daily Usage Komdigi-Summary-2026-12-04.csv",
-      "reportGeneratedDate": "2026-12-04"
+      "sourceFile": "Daily Usage Komdigi-Summary-2026-12-05.csv",
+      "reportGeneratedDate": "2026-12-05"
     }
   ],
   "dailyUsage": [
@@ -485,8 +488,8 @@
       "statisticType": "Bytes",
       "uom": "GB",
       "value": 252.008,
-      "sourceFile": "Daily Usage Komdigi-Daily usage-2026-12-04.csv",
-      "reportGeneratedDate": "2026-12-04"
+      "sourceFile": "Daily Usage Komdigi-Daily usage-2026-12-05.csv",
+      "reportGeneratedDate": "2026-12-05"
     },
     {
       "usageDate": "2026-12-31",
@@ -494,8 +497,8 @@
       "statisticType": "Bytes",
       "uom": "GB",
       "value": 535.856,
-      "sourceFile": "Daily Usage Komdigi-Daily usage-2026-12-04.csv",
-      "reportGeneratedDate": "2026-12-04"
+      "sourceFile": "Daily Usage Komdigi-Daily usage-2026-12-05.csv",
+      "reportGeneratedDate": "2026-12-05"
     },
     {
       "usageDate": "2026-12-01",
@@ -503,8 +506,8 @@
       "statisticType": "95/5 Mbps",
       "uom": "95/5 Mbps",
       "value": 44.571,
-      "sourceFile": "Daily Usage Komdigi-Daily usage-2026-12-04.csv",
-      "reportGeneratedDate": "2026-12-04"
+      "sourceFile": "Daily Usage Komdigi-Daily usage-2026-12-05.csv",
+      "reportGeneratedDate": "2026-12-05"
     },
     {
       "usageDate": "2026-12-31",
@@ -512,8 +515,8 @@
       "statisticType": "95/5 Mbps",
       "uom": "95/5 Mbps",
       "value": 14.849,
-      "sourceFile": "Daily Usage Komdigi-Daily usage-2026-12-04.csv",
-      "reportGeneratedDate": "2026-12-04"
+      "sourceFile": "Daily Usage Komdigi-Daily usage-2026-12-05.csv",
+      "reportGeneratedDate": "2026-12-05"
     },
     {
       "usageDate": "2026-12-01",
@@ -521,8 +524,8 @@
       "statisticType": "Hits",
       "uom": "Hits",
       "value": 6041764,
-      "sourceFile": "Daily Usage Komdigi-Daily usage-2026-12-04.csv",
-      "reportGeneratedDate": "2026-12-04"
+      "sourceFile": "Daily Usage Komdigi-Daily usage-2026-12-05.csv",
+      "reportGeneratedDate": "2026-12-05"
     },
     {
       "usageDate": "2026-12-31",
@@ -530,8 +533,8 @@
       "statisticType": "Hits",
       "uom": "Hits",
       "value": 13517414,
-      "sourceFile": "Daily Usage Komdigi-Daily usage-2026-12-04.csv",
-      "reportGeneratedDate": "2026-12-04"
+      "sourceFile": "Daily Usage Komdigi-Daily usage-2026-12-05.csv",
+      "reportGeneratedDate": "2026-12-05"
     },
     {
       "usageDate": "2026-12-01",
@@ -539,8 +542,8 @@
       "statisticType": "Peak Mbps",
       "uom": "Peak Mbps",
       "value": 59.988,
-      "sourceFile": "Daily Usage Komdigi-Daily usage-2026-12-04.csv",
-      "reportGeneratedDate": "2026-12-04"
+      "sourceFile": "Daily Usage Komdigi-Daily usage-2026-12-05.csv",
+      "reportGeneratedDate": "2026-12-05"
     },
     {
       "usageDate": "2026-12-31",
@@ -548,8 +551,8 @@
       "statisticType": "Peak Mbps",
       "uom": "Peak Mbps",
       "value": 66.88,
-      "sourceFile": "Daily Usage Komdigi-Daily usage-2026-12-04.csv",
-      "reportGeneratedDate": "2026-12-04"
+      "sourceFile": "Daily Usage Komdigi-Daily usage-2026-12-05.csv",
+      "reportGeneratedDate": "2026-12-05"
     }
   ],
   "cpCode": [
@@ -559,8 +562,8 @@
       "cpName": "web.komdigi.go.id",
       "usageGb": 129.797,
       "hits": 3901498,
-      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-04.csv",
-      "reportGeneratedDate": "2026-12-04"
+      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-05.csv",
+      "reportGeneratedDate": "2026-12-05"
     },
     {
       "reportMonth": "2026-12",
@@ -568,8 +571,8 @@
       "cpName": "SETJEN.Komdigi",
       "usageGb": 77.869,
       "hits": 407309,
-      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-04.csv",
-      "reportGeneratedDate": "2026-12-04"
+      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-05.csv",
+      "reportGeneratedDate": "2026-12-05"
     },
     {
       "reportMonth": "2026-12",
@@ -577,8 +580,8 @@
       "cpName": "www.komdigi.go.id",
       "usageGb": 64.598,
       "hits": 4733448,
-      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-04.csv",
-      "reportGeneratedDate": "2026-12-04"
+      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-05.csv",
+      "reportGeneratedDate": "2026-12-05"
     },
     {
       "reportMonth": "2026-12",
@@ -586,8 +589,8 @@
       "cpName": "simaya.komdigi.go.id",
       "usageGb": 60.407,
       "hits": 837828,
-      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-04.csv",
-      "reportGeneratedDate": "2026-12-04"
+      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-05.csv",
+      "reportGeneratedDate": "2026-12-05"
     },
     {
       "reportMonth": "2026-12",
@@ -595,8 +598,8 @@
       "cpName": "PDSI.Komdigi",
       "usageGb": 51.5,
       "hits": 1672787,
-      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-04.csv",
-      "reportGeneratedDate": "2026-12-04"
+      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-05.csv",
+      "reportGeneratedDate": "2026-12-05"
     },
     {
       "reportMonth": "2026-12",
@@ -604,8 +607,8 @@
       "cpName": "portal.komdigi.go.id",
       "usageGb": 39.398,
       "hits": 639787,
-      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-04.csv",
-      "reportGeneratedDate": "2026-12-04"
+      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-05.csv",
+      "reportGeneratedDate": "2026-12-05"
     },
     {
       "reportMonth": "2026-12",
@@ -613,8 +616,8 @@
       "cpName": "DJPRD.Komdigi",
       "usageGb": 26.028,
       "hits": 339943,
-      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-04.csv",
-      "reportGeneratedDate": "2026-12-04"
+      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-05.csv",
+      "reportGeneratedDate": "2026-12-05"
     },
     {
       "reportMonth": "2026-12",
@@ -622,8 +625,8 @@
       "cpName": "bpsdm.komdigi.go.id",
       "usageGb": 25.301,
       "hits": 9667,
-      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-04.csv",
-      "reportGeneratedDate": "2026-12-04"
+      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-05.csv",
+      "reportGeneratedDate": "2026-12-05"
     },
     {
       "reportMonth": "2026-12",
@@ -631,8 +634,8 @@
       "cpName": "DJED.Komdigi",
       "usageGb": 15.839,
       "hits": 412028,
-      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-04.csv",
-      "reportGeneratedDate": "2026-12-04"
+      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-05.csv",
+      "reportGeneratedDate": "2026-12-05"
     },
     {
       "reportMonth": "2026-12",
@@ -640,8 +643,8 @@
       "cpName": "DJKPM.Komdigi",
       "usageGb": 13.149,
       "hits": 62722,
-      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-04.csv",
-      "reportGeneratedDate": "2026-12-04"
+      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-05.csv",
+      "reportGeneratedDate": "2026-12-05"
     },
     {
       "reportMonth": "2026-12",
@@ -649,8 +652,8 @@
       "cpName": "csirt.komdigi.go.id",
       "usageGb": 10.716,
       "hits": 41703,
-      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-04.csv",
-      "reportGeneratedDate": "2026-12-04"
+      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-05.csv",
+      "reportGeneratedDate": "2026-12-05"
     },
     {
       "reportMonth": "2026-12",
@@ -658,8 +661,8 @@
       "cpName": "simpatik.komdigi.go.id",
       "usageGb": 10.181,
       "hits": 53451,
-      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-04.csv",
-      "reportGeneratedDate": "2026-12-04"
+      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-05.csv",
+      "reportGeneratedDate": "2026-12-05"
     },
     {
       "reportMonth": "2026-12",
@@ -667,8 +670,8 @@
       "cpName": "e-penyiaran.komdigi.go.id",
       "usageGb": 5.523,
       "hits": 19006,
-      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-04.csv",
-      "reportGeneratedDate": "2026-12-04"
+      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-05.csv",
+      "reportGeneratedDate": "2026-12-05"
     },
     {
       "reportMonth": "2026-12",
@@ -676,8 +679,8 @@
       "cpName": "apik.komdigi.go.id",
       "usageGb": 3.125,
       "hits": 191383,
-      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-04.csv",
-      "reportGeneratedDate": "2026-12-04"
+      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-05.csv",
+      "reportGeneratedDate": "2026-12-05"
     },
     {
       "reportMonth": "2026-12",
@@ -685,8 +688,8 @@
       "cpName": "layanan.komdigi.go.id",
       "usageGb": 1.613,
       "hits": 165759,
-      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-04.csv",
-      "reportGeneratedDate": "2026-12-04"
+      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-05.csv",
+      "reportGeneratedDate": "2026-12-05"
     },
     {
       "reportMonth": "2026-12",
@@ -694,8 +697,8 @@
       "cpName": "DJID.Komdigi",
       "usageGb": 0.54,
       "hits": 10627,
-      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-04.csv",
-      "reportGeneratedDate": "2026-12-04"
+      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-05.csv",
+      "reportGeneratedDate": "2026-12-05"
     },
     {
       "reportMonth": "2026-12",
@@ -703,8 +706,8 @@
       "cpName": "earsip.komdigi.go.id",
       "usageGb": 0.149,
       "hits": 8375,
-      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-04.csv",
-      "reportGeneratedDate": "2026-12-04"
+      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-05.csv",
+      "reportGeneratedDate": "2026-12-05"
     },
     {
       "reportMonth": "2026-12",
@@ -712,8 +715,8 @@
       "cpName": "BPSDM.Komdigi",
       "usageGb": 0.124,
       "hits": 10093,
-      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-04.csv",
-      "reportGeneratedDate": "2026-12-04"
+      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-05.csv",
+      "reportGeneratedDate": "2026-12-05"
     }
   ],
   "ingestionRuns": [
@@ -749,30 +752,6 @@
     },
     {
       "fileType": "daily-summary",
-      "sourceFile": "Daily Usage Komdigi-Summary-2026-11-27.csv",
-      "status": "success",
-      "rowCount": 1
-    },
-    {
-      "fileType": "daily-usage",
-      "sourceFile": "Daily Usage Komdigi-Daily usage-2026-11-27.csv",
-      "status": "success",
-      "rowCount": 104
-    },
-    {
-      "fileType": "cp-code",
-      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-11-27.csv",
-      "status": "success",
-      "rowCount": 18
-    },
-    {
-      "fileType": "backfill-summary",
-      "sourceFile": null,
-      "status": "skipped",
-      "rowCount": 0
-    },
-    {
-      "fileType": "daily-summary",
       "sourceFile": "Daily Usage Komdigi-Summary-2026-11-28.csv",
       "status": "success",
       "rowCount": 1
@@ -954,6 +933,30 @@
     {
       "fileType": "cp-code",
       "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-04.csv",
+      "status": "success",
+      "rowCount": 18
+    },
+    {
+      "fileType": "backfill-summary",
+      "sourceFile": null,
+      "status": "skipped",
+      "rowCount": 0
+    },
+    {
+      "fileType": "daily-summary",
+      "sourceFile": "Daily Usage Komdigi-Summary-2026-12-05.csv",
+      "status": "success",
+      "rowCount": 1
+    },
+    {
+      "fileType": "daily-usage",
+      "sourceFile": "Daily Usage Komdigi-Daily usage-2026-12-05.csv",
+      "status": "success",
+      "rowCount": 8
+    },
+    {
+      "fileType": "cp-code",
+      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-05.csv",
       "status": "success",
       "rowCount": 18
     }
