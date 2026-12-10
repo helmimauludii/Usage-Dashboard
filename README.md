@@ -50,6 +50,8 @@ Merge rule:
 - Daily usage rows are stored as cumulative snapshots and are not summed into YTD.
 - CP Code rows update the current-month breakdown.
 
+Monthly corrections in `src/data/monthlyCorrections.json` are applied after the Summary merge so scheduled imports cannot overwrite them. September 2026 is corrected to 4,049 GB at the customer's request because of an Akamai Billing discrepancy during high attack traffic. The original reported usage and correction reason are retained in the monthly row's `usageCorrection` field. Daily and CP Code source measurements are not adjusted.
+
 ## Daily Automation
 
 Daily automation is included in `.github/workflows/update-komdigi-data.yml`.

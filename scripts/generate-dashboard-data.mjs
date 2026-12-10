@@ -74,9 +74,23 @@ const dailyUsage = readCsvIfProvided(args.daily, "daily");
 const cpCode = readCsvIfProvided(args["cp-code"], "cpCode");
 
 const baseMonthlyRows = backfill.rows.length > 0 ? backfill.rows : existing.monthly;
-const monthly = mergeByKey(baseMonthlyRows, dailySummary.rows, ["reportMonth"]).sort((a, b) =>
-  a.reportMonth.localeCompare(b.reportMonth),
+const monthlyCorrections = JSON.parse(
+  fs.readFileSync(new URL("../src/data/monthlyCorrections.json", import.meta.url), "utf8"),
 );
+const monthly = mergeByKey(baseMonthlyRows, dailySummary.rows, ["reportMonth"])
+  .map((row) => {
+    const correction = monthlyCorrections[row.reportMonth];
+    if (!correction) return row;
+    return {
+      ...row,
+      usageGb: correction.usageGb,
+      usageCorrection: {
+        reportedUsageGb: row.usageCorrection?.reportedUsageGb ?? row.usageGb,
+        reason: correction.reason,
+      },
+    };
+  })
+  .sort((a, b) => a.reportMonth.localeCompare(b.reportMonth));
 const dailyRows = dailyUsage.rows.length > 0 ? dailyUsage.rows : existing.dailyUsage;
 const cpCodeRows = mergeByKey(cpCode.rows.length > 0 ? [] : existing.cpCode, cpCode.rows, ["reportMonth", "cpCode", "cpName"]).sort(
   (a, b) => b.usageGb - a.usageGb,

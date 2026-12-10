@@ -454,7 +454,11 @@
     },
     {
       "reportMonth": "2026-09",
-      "usageGb": 143430.522,
+      "usageGb": 4049,
+      "usageCorrection": {
+        "reportedUsageGb": 143430.522,
+        "reason": "Customer-requested correction: Akamai Billing usage discrepancy during high attack traffic in September 2026."
+      },
       "hits": 121470319108,
       "p95Mbps": 34.569,
       "peakMbps": 22647.56,
