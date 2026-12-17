@@ -1,0 +1,17 @@
+{
+  "sourceFile": "Usage 19 Jan 26 to Nov 26.xlsx",
+  "sheet": "Ministry of Communication New",
+  "rows": [
+    { "reportMonth": "2026-01", "periodStart": "2026-01-19", "periodEnd": "2026-02-01", "billingUsageGb": 3578.688, "attackTrafficGb": 685.28, "sourceRange": "A7:F7" },
+    { "reportMonth": "2026-02", "periodStart": "2026-02-01", "periodEnd": "2026-03-01", "billingUsageGb": 6042.604, "attackTrafficGb": 669.76, "sourceRange": "B8:F8" },
+    { "reportMonth": "2026-03", "periodStart": "2026-03-01", "periodEnd": "2026-04-01", "billingUsageGb": 2980.021, "attackTrafficGb": 600.36, "sourceRange": "B9:F9" },
+    { "reportMonth": "2026-04", "periodStart": "2026-04-01", "periodEnd": "2026-05-01", "billingUsageGb": 2420.746, "attackTrafficGb": 369.49, "sourceRange": "B10:F10" },
+    { "reportMonth": "2026-05", "periodStart": "2026-05-01", "periodEnd": "2026-06-01", "billingUsageGb": 2883.389, "attackTrafficGb": 413.33, "sourceRange": "B11:F11" },
+    { "reportMonth": "2026-06", "periodStart": "2026-06-01", "periodEnd": "2026-07-01", "billingUsageGb": 3854.18, "attackTrafficGb": 1486.659704835, "sourceRange": "B12:F12" },
+    { "reportMonth": "2026-07", "periodStart": "2026-07-01", "periodEnd": "2026-08-01", "billingUsageGb": 3022.973, "attackTrafficGb": 396.79, "sourceRange": "B13:F13" },
+    { "reportMonth": "2026-08", "periodStart": "2026-08-01", "periodEnd": "2026-09-01", "billingUsageGb": 4170.043, "attackTrafficGb": 525.898309882, "sourceRange": "B14:F14" },
+    { "reportMonth": "2026-09", "periodStart": "2026-09-01", "periodEnd": "2026-10-01", "billingUsageGb": 143510.76, "attackTrafficGb": 139461.450932961, "sourceRange": "B15:F15" },
+    { "reportMonth": "2026-10", "periodStart": "2026-10-01", "periodEnd": "2026-11-01", "billingUsageGb": 2912.558, "attackTrafficGb": 427.09, "sourceRange": "B16:F16" },
+    { "reportMonth": "2026-11", "periodStart": "2026-11-01", "periodEnd": "2026-12-01", "billingUsageGb": 6325.737, "attackTrafficGb": 2174.518521629, "sourceRange": "B17:F17" }
+  ]
+}

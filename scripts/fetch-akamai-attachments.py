@@ -16,13 +16,17 @@ Optional environment variables:
 from __future__ import annotations
 
 import argparse
+import csv
 import datetime as dt
 import email
 import imaplib
+import io
+import json
 import os
 import re
 import sys
 from email.header import decode_header
+from email.utils import parseaddr, parsedate_to_datetime
 from pathlib import Path
 
 
@@ -91,6 +95,54 @@ def fetch_message(client: imaplib.IMAP4_SSL, msg_id: bytes) -> email.message.Mes
     return email.message_from_bytes(data[0][1])
 
 
+def attack_metadata(payload: bytes, expected_cp_codes: set[str]) -> dict[str, list[str]] | None:
+    text = payload.decode("utf-8-sig")
+    if "#METADATA_START" not in text or "#METADATA_END" not in text:
+        return None
+    block = text.split("#METADATA_START", 1)[1].split("#METADATA_END", 1)[0]
+    metadata = {row[0]: row[1:] for row in csv.reader(io.StringIO(block)) if row}
+    if metadata.get("responseCode") != ["403"] or metadata.get("groupBy") != ["responseCode"]:
+        return None
+    if set(metadata.get("cpcode", [])) != expected_cp_codes:
+        return None
+    return metadata
+
+
+def download_attack_reports(client: imaplib.IMAP4_SSL, out_root: Path) -> Path:
+    subject = env("AKAMAI_ATTACK_SUBJECT_FILTER", "Traffic by Hostname")
+    since_days = int(env("AKAMAI_ATTACK_SEARCH_SINCE_DAYS", "62"))
+    scope_path = Path(__file__).resolve().parent.parent / "data/komdigi-attack-scope.json"
+    expected_cp_codes = set(json.loads(scope_path.read_text())["cpCodes"])
+    reports = []
+    for msg_id in search_messages(client, subject, since_days):
+        message = fetch_message(client, msg_id)
+        if parseaddr(message.get("From", ""))[1].lower() != "noreply@akamai.com":
+            continue
+        for part in message.walk():
+            filename = safe_filename(decode_filename(part.get_filename()))
+            if not filename.lower().endswith(".csv") or "bytes_by_response" not in filename.lower():
+                continue
+            payload = part.get_payload(decode=True)
+            if not payload:
+                continue
+            metadata = attack_metadata(payload, expected_cp_codes)
+            if metadata is None:
+                print(f"Ignoring 403 attachment with a different filter or CP Code scope: {filename}", file=sys.stderr)
+                continue
+            start = dt.datetime.fromisoformat(metadata["start"][0]).date().isoformat()
+            out_dir = out_root / start / "attack-403"
+            out_dir.mkdir(parents=True, exist_ok=True)
+            out_path = out_dir / filename
+            out_path.write_bytes(payload)
+            received_at = parsedate_to_datetime(message["Date"]).isoformat() if message.get("Date") else None
+            reports.append({"path": str(out_path), "receivedAt": received_at})
+    manifest = out_root / "attack-403-manifest.json"
+    manifest.parent.mkdir(parents=True, exist_ok=True)
+    manifest.write_text(json.dumps(reports), encoding="utf-8")
+    print(f"Downloaded {len(reports)} matching Komdigi 403 report(s).", file=sys.stderr)
+    return manifest
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out-root", default="data/raw", help="Root folder for dated raw attachment folders")
@@ -136,6 +188,8 @@ def main() -> int:
 
             if {"summary", "daily", "cp-code"}.issubset(downloaded):
                 break
+
+        downloaded["attack-manifest"] = download_attack_reports(client, Path(args.out_root))
 
     missing = {"summary", "daily"} - set(downloaded)
     if missing:

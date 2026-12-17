@@ -2,6 +2,11 @@ name: Update Komdigi Akamai data
 
 on:
   workflow_dispatch:
+    inputs:
+      send_notification:
+        description: Send Telegram notification after updating data
+        type: boolean
+        default: true
   push:
     branches:
       - main
@@ -9,12 +14,13 @@ on:
       - ".github/workflows/update-komdigi-data.yml"
   schedule:
     # GitHub cron uses UTC. These slots run at 08:30, 09:00, and 09:30 WIB
-    # so the dashboard updates soon after the 08:00 Akamai report email lands.
+    # A late slot also collects 403 reports delivered after the morning billing report.
     - cron: "30 1 * * *"
     - cron: "0,30 2 * * *"
+    - cron: "45 16 * * *"
 
 concurrency:
-  group: komdigi-akamai-data
+  group: github-pages
   cancel-in-progress: false
 
 permissions:
@@ -43,6 +49,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Test traffic calculations and report collection
+        run: pnpm test
+
       - name: Capture previous dashboard data
         run: cp public/data/komdigi-usage.json /tmp/komdigi-usage-before.json
 
@@ -56,6 +65,8 @@ jobs:
           AKAMAI_IMAP_MAILBOX: ${{ secrets.AKAMAI_IMAP_MAILBOX }}
           AKAMAI_MAIL_SUBJECT_FILTER: ${{ vars.AKAMAI_MAIL_SUBJECT_FILTER || 'Daily Usage Komdigi' }}
           AKAMAI_SEARCH_SINCE_DAYS: ${{ vars.AKAMAI_SEARCH_SINCE_DAYS || '3' }}
+          AKAMAI_ATTACK_SUBJECT_FILTER: ${{ vars.AKAMAI_ATTACK_SUBJECT_FILTER || 'Traffic by Hostname' }}
+          AKAMAI_ATTACK_SEARCH_SINCE_DAYS: ${{ vars.AKAMAI_ATTACK_SEARCH_SINCE_DAYS || '62' }}
         run: python3 scripts/fetch-akamai-attachments.py --out-root data/raw
 
       - name: Generate dashboard data
@@ -65,19 +76,8 @@ jobs:
             --summary "${{ steps.akamai.outputs.summary }}" \
             --daily "${{ steps.akamai.outputs.daily }}" \
             --cp-code "${{ steps.akamai.outputs['cp-code'] }}" \
+            --attack-manifest "${{ steps.akamai.outputs['attack-manifest'] }}" \
             --out public/data/komdigi-usage.json
-
-      - name: Send Telegram notification
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          FORCE_TELEGRAM_NOTIFICATION: ${{ github.event_name == 'workflow_dispatch' && 'true' || 'false' }}
-        run: |
-          pnpm run notify:telegram -- \
-            --data public/data/komdigi-usage.json \
-            --previous /tmp/komdigi-usage-before.json \
-            --dashboard-url https://helmimauludii.github.io/Usage-Dashboard/ \
-            --force "$FORCE_TELEGRAM_NOTIFICATION"
 
       - name: Build dashboard
         env:
@@ -100,3 +100,16 @@ jobs:
 
       - name: Deploy to GitHub Pages
         uses: actions/deploy-pages@v4
+
+      - name: Send Telegram notification
+        if: github.event_name != 'workflow_dispatch' || inputs.send_notification
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          FORCE_TELEGRAM_NOTIFICATION: ${{ github.event_name != 'schedule' && 'true' || 'false' }}
+        run: |
+          pnpm run notify:telegram -- \
+            --data public/data/komdigi-usage.json \
+            --previous /tmp/komdigi-usage-before.json \
+            --dashboard-url https://helmimauludii.github.io/Usage-Dashboard/ \
+            --force "$FORCE_TELEGRAM_NOTIFICATION"

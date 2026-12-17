@@ -1,4 +1,6 @@
 data/raw/**/*.csv
+data/raw/**/*.json
+__pycache__/
 data/backfill/**/*.csv
 dist/
 node_modules/

@@ -26,7 +26,7 @@ function normalizeHeader(value) {
     .replace(/\s+/g, " ");
 }
 
-function splitCsvLine(line) {
+export function splitCsvLine(line) {
   const cells = [];
   let current = "";
   let quoted = false;
@@ -193,7 +193,7 @@ function parseAkamaiDailyMetricRows(rows, mapping, sourceFile) {
   const reportGeneratedDate = reportDateFromFile(sourceFile);
 
   return rows.map(({ cells }) => ({
-    usageDate: cells[mapping.usageEndDate] || cells[mapping.usageDate],
+    usageDate: String(cells[mapping.usageEndDate] || cells[mapping.usageDate]).slice(0, 10),
     reportMonth: toMonth(cells[mapping.usageDate]),
     statisticType: cells[mapping.statisticType] || "Usage",
     uom: cells[mapping.uom] || "",

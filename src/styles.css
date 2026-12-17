@@ -73,7 +73,7 @@ p {
 
 h1 {
   margin-top: 8px;
-  font-size: clamp(28px, 4vw, 42px);
+  font-size: 32px;
   line-height: 1.05;
   letter-spacing: 0;
 }
@@ -81,6 +81,28 @@ h1 {
 .topbar p {
   margin-top: 10px;
   color: var(--muted);
+}
+
+.table-note {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.traffic-hero { background: var(--surface); border-color: var(--line); }
+.hero-metric.traffic-pending { font-size: 42px; }
+.traffic-breakdown { margin: 0; display: grid; gap: 14px; min-width: 0; }
+.traffic-breakdown > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.traffic-breakdown dt { color: var(--muted); font-size: 14px; }
+.traffic-breakdown dd { margin: 0; font-weight: 750; text-align: right; font-variant-numeric: tabular-nums; }
+.traffic-breakdown p { color: var(--muted); font-size: 13px; }
+.traffic-summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.traffic-table-note { margin-top: 12px; }
+.pipeline-card span, .source-list p { overflow-wrap: anywhere; }
+@media (max-width: 720px) {
+  .traffic-summary-grid { grid-template-columns: 1fr; }
+  .traffic-breakdown > div { flex-wrap: wrap; gap: 4px 12px; }
 }
 
 .asof-box,
@@ -170,6 +192,8 @@ label,
 .main-column,
 .side-column {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 18px;
 }
 
@@ -209,7 +233,7 @@ label,
 
 .hero-metric {
   margin-top: 12px;
-  font-size: clamp(44px, 7vw, 76px);
+  font-size: 64px;
   font-weight: 900;
   line-height: 0.95;
   letter-spacing: 0;
@@ -558,11 +582,12 @@ label,
   align-items: end;
   gap: 10px;
   padding-top: 8px;
+  overflow-x: auto;
 }
 
 .chart-column {
-  flex: 1;
-  min-width: 44px;
+  flex: 1 0 58px;
+  min-width: 58px;
   height: 100%;
   display: grid;
   grid-template-rows: 24px 1fr 22px;
@@ -602,6 +627,8 @@ label,
 .table-wrap {
   overflow-x: auto;
 }
+
+.monthly-detail-table { min-width: 680px; }
 
 table {
   width: 100%;
@@ -892,6 +919,12 @@ th {
 }
 
 @media (max-width: 780px) {
+  h1 { font-size: 26px; }
+  .tabs { gap: 0; }
+  .tabs button { font-size: 13px; padding: 10px 8px; gap: 6px; white-space: nowrap; }
+  .hero-metric { font-size: 48px; }
+  .cp-code-spotlight { min-width: 0; }
+  .cp-code-spotlight h2 { overflow-wrap: anywhere; }
   .app-shell {
     padding: 16px;
   }

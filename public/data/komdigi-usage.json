@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 2,
   "customer": {
     "id": "komdigi",
     "name": "Komdigi",
@@ -10,7 +11,7 @@
     "active": true
   },
   "asOfDate": "2026-12-17",
-  "generatedAt": "2026-12-17T07:53:46.070Z",
+  "generatedAt": "2026-12-17T16:29:33.369Z",
   "sourceFiles": [
     "YTD 2026-Summary-2026-07-06.csv",
     "Daily Usage Komdigi-Summary-2026-07-06.csv",
@@ -393,132 +394,284 @@
     "Daily Usage Komdigi-CP Code data-2026-12-16.csv",
     "Daily Usage Komdigi-Summary-2026-12-17.csv",
     "Daily Usage Komdigi-Daily usage-2026-12-17.csv",
-    "Daily Usage Komdigi-CP Code data-2026-12-17.csv"
+    "Daily Usage Komdigi-CP Code data-2026-12-17.csv",
+    "Usage 19 Jan 26 to Nov 26.xlsx",
+    "Traffic by Hostname_bytes_by_response_1797524157.csv"
   ],
   "monthly": [
     {
       "reportMonth": "2026-01",
-      "usageGb": 7300.153,
+      "usageGb": 2893.4080000000004,
       "hits": 1140337585,
       "p95Mbps": 50.832,
       "peakMbps": 1657.132,
       "dataStatus": "Data Finalized",
       "sourceFile": "YTD 2026-Summary-2026-07-06.csv",
-      "reportGeneratedDate": "2026-07-06"
+      "reportGeneratedDate": "2026-07-06",
+      "actualTrafficGb": 2893.4080000000004,
+      "billingUsageGb": 3578.688,
+      "attackTrafficGb": 685.28,
+      "trafficStatus": "complete",
+      "trafficPeriodStart": "2026-01-19",
+      "trafficPeriodEnd": "2026-02-01",
+      "actualTrafficSource": {
+        "sourceFile": "Usage 19 Jan 26 to Nov 26.xlsx",
+        "sheet": "Ministry of Communication New",
+        "range": "A7:F7"
+      }
     },
     {
       "reportMonth": "2026-02",
-      "usageGb": 6042.604,
+      "usageGb": 5372.844,
       "hits": 807909550,
       "p95Mbps": 44.373,
       "peakMbps": 1451.567,
       "dataStatus": "Data Finalized",
       "sourceFile": "YTD 2026-Summary-2026-07-06.csv",
-      "reportGeneratedDate": "2026-07-06"
+      "reportGeneratedDate": "2026-07-06",
+      "actualTrafficGb": 5372.844,
+      "billingUsageGb": 6042.604,
+      "attackTrafficGb": 669.76,
+      "trafficStatus": "complete",
+      "trafficPeriodStart": "2026-02-01",
+      "trafficPeriodEnd": "2026-03-01",
+      "actualTrafficSource": {
+        "sourceFile": "Usage 19 Jan 26 to Nov 26.xlsx",
+        "sheet": "Ministry of Communication New",
+        "range": "B8:F8"
+      }
     },
     {
       "reportMonth": "2026-03",
-      "usageGb": 2980.021,
+      "usageGb": 2379.661,
       "hits": 697182192,
       "p95Mbps": 19.363,
       "peakMbps": 2864.529,
       "dataStatus": "Data Finalized",
       "sourceFile": "YTD 2026-Summary-2026-07-06.csv",
-      "reportGeneratedDate": "2026-07-06"
+      "reportGeneratedDate": "2026-07-06",
+      "actualTrafficGb": 2379.661,
+      "billingUsageGb": 2980.021,
+      "attackTrafficGb": 600.36,
+      "trafficStatus": "complete",
+      "trafficPeriodStart": "2026-03-01",
+      "trafficPeriodEnd": "2026-04-01",
+      "actualTrafficSource": {
+        "sourceFile": "Usage 19 Jan 26 to Nov 26.xlsx",
+        "sheet": "Ministry of Communication New",
+        "range": "B9:F9"
+      }
     },
     {
       "reportMonth": "2026-04",
-      "usageGb": 2420.746,
+      "usageGb": 2051.2560000000003,
       "hits": 453299723,
       "p95Mbps": 12.517,
       "peakMbps": 2342.664,
       "dataStatus": "Data Finalized",
       "sourceFile": "YTD 2026-Summary-2026-07-06.csv",
-      "reportGeneratedDate": "2026-07-06"
+      "reportGeneratedDate": "2026-07-06",
+      "actualTrafficGb": 2051.2560000000003,
+      "billingUsageGb": 2420.746,
+      "attackTrafficGb": 369.49,
+      "trafficStatus": "complete",
+      "trafficPeriodStart": "2026-04-01",
+      "trafficPeriodEnd": "2026-05-01",
+      "actualTrafficSource": {
+        "sourceFile": "Usage 19 Jan 26 to Nov 26.xlsx",
+        "sheet": "Ministry of Communication New",
+        "range": "B10:F10"
+      }
     },
     {
       "reportMonth": "2026-05",
-      "usageGb": 2883.389,
+      "usageGb": 2470.059,
       "hits": 401810484,
       "p95Mbps": 14.842,
       "peakMbps": 2496.875,
       "dataStatus": "Data Finalized",
       "sourceFile": "YTD 2026-Summary-2026-07-06.csv",
-      "reportGeneratedDate": "2026-07-06"
+      "reportGeneratedDate": "2026-07-06",
+      "actualTrafficGb": 2470.059,
+      "billingUsageGb": 2883.389,
+      "attackTrafficGb": 413.33,
+      "trafficStatus": "complete",
+      "trafficPeriodStart": "2026-05-01",
+      "trafficPeriodEnd": "2026-06-01",
+      "actualTrafficSource": {
+        "sourceFile": "Usage 19 Jan 26 to Nov 26.xlsx",
+        "sheet": "Ministry of Communication New",
+        "range": "B11:F11"
+      }
     },
     {
       "reportMonth": "2026-06",
-      "usageGb": 3854.18,
+      "usageGb": 2367.520295165,
       "hits": 1612959924,
       "p95Mbps": 14.737,
       "peakMbps": 14462.358,
       "dataStatus": "Data Finalized",
       "sourceFile": "YTD 2026-Summary-2026-07-06.csv",
-      "reportGeneratedDate": "2026-07-06"
+      "reportGeneratedDate": "2026-07-06",
+      "actualTrafficGb": 2367.520295165,
+      "billingUsageGb": 3854.18,
+      "attackTrafficGb": 1486.659704835,
+      "trafficStatus": "complete",
+      "trafficPeriodStart": "2026-06-01",
+      "trafficPeriodEnd": "2026-07-01",
+      "actualTrafficSource": {
+        "sourceFile": "Usage 19 Jan 26 to Nov 26.xlsx",
+        "sheet": "Ministry of Communication New",
+        "range": "B12:F12"
+      }
     },
     {
       "reportMonth": "2026-07",
-      "usageGb": 2833.144,
+      "usageGb": 2626.183,
       "hits": 365924443,
       "p95Mbps": 15.578,
       "peakMbps": 1594.866,
       "dataStatus": "Collecting Data",
       "sourceFile": "Daily Usage Komdigi-Summary-2026-07-31.csv",
-      "reportGeneratedDate": "2026-07-31"
+      "reportGeneratedDate": "2026-07-31",
+      "actualTrafficGb": 2626.183,
+      "billingUsageGb": 3022.973,
+      "attackTrafficGb": 396.79,
+      "trafficStatus": "complete",
+      "trafficPeriodStart": "2026-07-01",
+      "trafficPeriodEnd": "2026-08-01",
+      "actualTrafficSource": {
+        "sourceFile": "Usage 19 Jan 26 to Nov 26.xlsx",
+        "sheet": "Ministry of Communication New",
+        "range": "B13:F13"
+      }
     },
     {
       "reportMonth": "2026-08",
-      "usageGb": 4042.012,
+      "usageGb": 3644.1446901179997,
       "hits": 443090753,
       "p95Mbps": 30.494,
       "peakMbps": 4230.703,
       "dataStatus": "Collecting Data",
       "sourceFile": "Daily Usage Komdigi-Summary-2026-08-31.csv",
-      "reportGeneratedDate": "2026-08-31"
+      "reportGeneratedDate": "2026-08-31",
+      "actualTrafficGb": 3644.1446901179997,
+      "billingUsageGb": 4170.043,
+      "attackTrafficGb": 525.898309882,
+      "trafficStatus": "complete",
+      "trafficPeriodStart": "2026-08-01",
+      "trafficPeriodEnd": "2026-09-01",
+      "actualTrafficSource": {
+        "sourceFile": "Usage 19 Jan 26 to Nov 26.xlsx",
+        "sheet": "Ministry of Communication New",
+        "range": "B14:F14"
+      }
     },
     {
       "reportMonth": "2026-09",
-      "usageGb": 4049,
-      "usageCorrection": {
-        "reportedUsageGb": 143430.522,
-        "reason": "Customer-requested correction: Akamai Billing usage discrepancy during high attack traffic in September 2026."
-      },
+      "usageGb": 4049.309067039023,
       "hits": 121470319108,
       "p95Mbps": 34.569,
       "peakMbps": 22647.56,
       "dataStatus": "Collecting Data",
       "sourceFile": "Daily Usage Komdigi-Summary-2026-09-30.csv",
-      "reportGeneratedDate": "2026-09-30"
+      "reportGeneratedDate": "2026-09-30",
+      "actualTrafficGb": 4049.309067039023,
+      "billingUsageGb": 143510.76,
+      "attackTrafficGb": 139461.450932961,
+      "trafficStatus": "complete",
+      "trafficPeriodStart": "2026-09-01",
+      "trafficPeriodEnd": "2026-10-01",
+      "actualTrafficSource": {
+        "sourceFile": "Usage 19 Jan 26 to Nov 26.xlsx",
+        "sheet": "Ministry of Communication New",
+        "range": "B15:F15"
+      }
     },
     {
       "reportMonth": "2026-10",
-      "usageGb": 2850.914,
+      "usageGb": 2485.468,
       "hits": 434147708,
       "p95Mbps": 15.843,
       "peakMbps": 1769.921,
       "dataStatus": "Collecting Data",
       "sourceFile": "Daily Usage Komdigi-Summary-2026-10-31.csv",
-      "reportGeneratedDate": "2026-10-31"
+      "reportGeneratedDate": "2026-10-31",
+      "actualTrafficGb": 2485.468,
+      "billingUsageGb": 2912.558,
+      "attackTrafficGb": 427.09,
+      "trafficStatus": "complete",
+      "trafficPeriodStart": "2026-10-01",
+      "trafficPeriodEnd": "2026-11-01",
+      "actualTrafficSource": {
+        "sourceFile": "Usage 19 Jan 26 to Nov 26.xlsx",
+        "sheet": "Ministry of Communication New",
+        "range": "B16:F16"
+      }
     },
     {
       "reportMonth": "2026-11",
-      "usageGb": 6015.225,
+      "usageGb": 4151.218478371,
       "hits": 2295271621,
       "p95Mbps": 36.68,
       "peakMbps": 1577.654,
       "dataStatus": "Collecting Data",
       "sourceFile": "Daily Usage Komdigi-Summary-2026-11-30.csv",
-      "reportGeneratedDate": "2026-11-30"
+      "reportGeneratedDate": "2026-11-30",
+      "actualTrafficGb": 4151.218478371,
+      "billingUsageGb": 6325.737,
+      "attackTrafficGb": 2174.518521629,
+      "trafficStatus": "complete",
+      "trafficPeriodStart": "2026-11-01",
+      "trafficPeriodEnd": "2026-12-01",
+      "actualTrafficSource": {
+        "sourceFile": "Usage 19 Jan 26 to Nov 26.xlsx",
+        "sheet": "Ministry of Communication New",
+        "range": "B17:F17"
+      }
     },
     {
       "reportMonth": "2026-12",
-      "usageGb": 3306.642,
+      "usageGb": null,
       "hits": 102773007,
       "p95Mbps": 36.19,
       "peakMbps": 104.346,
       "dataStatus": "Collecting Data",
       "sourceFile": "Daily Usage Komdigi-Summary-2026-12-17.csv",
-      "reportGeneratedDate": "2026-12-17"
+      "reportGeneratedDate": "2026-12-17",
+      "actualTrafficGb": null,
+      "billingUsageGb": 3306.642,
+      "calculationBillingUsageGb": 3234.84,
+      "attackTrafficGb": null,
+      "trafficStatus": "pending-attack-data",
+      "trafficPeriodStart": "2026-12-01",
+      "trafficPeriodEnd": "2026-12-16",
+      "attackCoverage": {
+        "periodStart": "2026-12-01",
+        "periodEnd": "2026-12-16",
+        "coveredDays": 0,
+        "requiredDays": 15,
+        "missingDates": [
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-03",
+          "2026-12-04",
+          "2026-12-05",
+          "2026-12-06",
+          "2026-12-07",
+          "2026-12-08",
+          "2026-12-09",
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15"
+        ],
+        "complete": false,
+        "attackTrafficGb": 0,
+        "sourceFiles": []
+      }
     }
   ],
   "dailyUsage": [
@@ -1263,38 +1416,49 @@
       "reportGeneratedDate": "2026-12-17"
     }
   ],
+  "attackReports": [
+    {
+      "periodStart": "2026-12-16",
+      "periodEnd": "2026-12-17",
+      "responseCode": 403,
+      "edgeBytes": 3205040059,
+      "attackTrafficGb": 3.205040059,
+      "cpCodes": [
+        "1747414",
+        "1754464",
+        "1754487",
+        "1754488",
+        "1754498",
+        "1754504",
+        "1764310",
+        "1771774",
+        "1771784",
+        "1771808",
+        "1773000",
+        "1773666",
+        "1778297",
+        "1778703",
+        "1778878",
+        "1778896",
+        "1778898",
+        "1778899",
+        "1778902",
+        "1778906",
+        "1778914",
+        "1778921",
+        "1778926",
+        "1778927",
+        "1800879",
+        "1804534",
+        "1812627",
+        "1847274"
+      ],
+      "sourceFile": "Traffic by Hostname_bytes_by_response_1797524157.csv",
+      "reportGeneratedAt": "2026-12-17T16:15:57.000Z"
+    }
+  ],
   "ingestionRuns": [
     {
-      "fileType": "backfill-summary",
-      "sourceFile": null,
-      "status": "skipped",
-      "rowCount": 0
-    },
-    {
-      "fileType": "daily-summary",
-      "sourceFile": "Daily Usage Komdigi-Summary-2026-12-13.csv",
-      "status": "success",
-      "rowCount": 1
-    },
-    {
-      "fileType": "daily-usage",
-      "sourceFile": "Daily Usage Komdigi-Daily usage-2026-12-13.csv",
-      "status": "success",
-      "rowCount": 48
-    },
-    {
-      "fileType": "cp-code",
-      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-13.csv",
-      "status": "success",
-      "rowCount": 18
-    },
-    {
-      "fileType": "backfill-summary",
-      "sourceFile": null,
-      "status": "skipped",
-      "rowCount": 0
-    },
-    {
       "fileType": "daily-summary",
       "sourceFile": "Daily Usage Komdigi-Summary-2026-12-13.csv",
       "status": "success",
@@ -1503,6 +1667,35 @@
       "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-17.csv",
       "status": "success",
       "rowCount": 18
+    },
+    {
+      "fileType": "backfill-summary",
+      "sourceFile": null,
+      "status": "skipped",
+      "rowCount": 0
+    },
+    {
+      "fileType": "daily-summary",
+      "sourceFile": null,
+      "status": "skipped",
+      "rowCount": 0
+    },
+    {
+      "fileType": "daily-usage",
+      "sourceFile": null,
+      "status": "skipped",
+      "rowCount": 64
+    },
+    {
+      "fileType": "cp-code",
+      "sourceFile": null,
+      "status": "skipped",
+      "rowCount": 18
+    },
+    {
+      "fileType": "attack-403",
+      "status": "success",
+      "rowCount": 1
     }
   ]
 }

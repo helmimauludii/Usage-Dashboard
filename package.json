@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "test": "node --test scripts/*.test.mjs && python3 -m unittest discover -s scripts -p 'test_*.py'",
     "dev": "vite",
     "build": "vite build && node scripts/prepare-sites-dist.mjs",
     "data:komdigi": "node scripts/generate-dashboard-data.mjs",

@@ -4,44 +4,132 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { calculateQuota } from "../src/lib/quota.js";
+import { attackCoverage, calculateActualMonthly, mergeAttackReports, parseAttackCsv, summarizeActualTraffic } from "../src/lib/actualTraffic.js";
+import { buildMessage, notificationFingerprint } from "./send-telegram-notification.mjs";
 
-test("September correction survives repeated imports and updates quota totals", () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "komdigi-correction-"));
+const history = JSON.parse(fs.readFileSync(new URL("../data/komdigi-traffic-history.json", import.meta.url)));
+const cpCodes = ["123", "456"];
+const csv = ({ start = "2026-12-16", end = "2026-12-17", bytes = 3205040059, origin = 84867022, code = 403, scope = cpCodes, empty = false } = {}) => [
+  "#METADATA_START", "groupBy,responseCode", `start,${start}T00:00:00+07:00`,
+  `end,${end}T00:00:00+07:00`, `rowCount,${empty ? 0 : 1}`, `responseCode,${code}`, `cpcode,${scope.join(",")}`,
+  "#METADATA_END", "#COLUMN_START", "responseCode,edgeBytesSum,originBytesSum", "#COLUMN_END",
+  "#DATA_START", ...(empty ? [] : [`${code},${bytes},${origin}`]), "#DATA_END",
+].join("\n");
+const parse = (options) => parseAttackCsv(csv(options), "Traffic_bytes_by_response_1797524157.csv", cpCodes);
+const near = (value, expected) => assert.ok(Math.abs(value - expected) < 1e-7, `${value} != ${expected}`);
+const billing = [{ reportMonth: "2026-12", usageGb: 100, reportGeneratedDate: "2026-12-17", dataStatus: "Collecting Data" }];
+const daily = [{ reportMonth: "2026-12", usageDate: "2026-12-16", statisticType: "Bytes", uom: "GB", value: 90 }];
+
+test("403 parser uses only edge bytes, decimal GB and Jakarta period metadata", () => {
+  const report = parse();
+  near(report.attackTrafficGb, 3.205040059);
+  assert.equal(report.periodStart, "2026-12-16");
+  assert.equal(report.periodEnd, "2026-12-17");
+  assert.throws(() => parse({ code: 404 }), /403/);
+  assert.throws(() => parse({ scope: ["999"] }), /scope/);
+  assert.throws(() => parse({ bytes: "NaN" }), /edgeBytes/);
+  assert.throws(() => parse({ bytes: "" }), /edgeBytes/);
+  assert.throws(() => parse({ start: "2026-11-30", end: "2026-12-02" }), /one calendar month/);
+  assert.equal(parse({ empty: true }).edgeBytes, 0);
+  assert.throws(() => parseAttackCsv(csv().replace("#DATA_END", ""), "report.csv", cpCodes), /DATA/);
+});
+
+test("repeated and revised reports replace a period once; old versions cannot overwrite newer ones", () => {
+  const first = parse();
+  const revised = { ...first, edgeBytes: 4e9, reportGeneratedAt: "2026-12-18T00:00:00Z" };
+  const merged = mergeAttackReports([first], [revised, first]);
+  assert.equal(merged.length, 1);
+  assert.equal(merged[0].edgeBytes, 4e9);
+});
+
+test("daily and MTD overlaps cannot double count, and gaps remain explicit", () => {
+  const first = parse({ start: "2026-12-01", end: "2026-12-02", bytes: 1e9 });
+  const second = parse({ start: "2026-12-02", end: "2026-12-03", bytes: 2e9 });
+  const mtd = parse({ start: "2026-12-01", end: "2026-12-03", bytes: 3e9 });
+  const coverage = attackCoverage([first, second, mtd], "2026-12-01", "2026-12-03");
+  assert.equal(coverage.complete, true);
+  assert.equal(coverage.attackTrafficGb, 3);
+  assert.equal(coverage.sourceFiles.length, 1);
+  const incomplete = attackCoverage([first], "2026-12-01", "2026-12-03");
+  assert.deepEqual(incomplete.missingDates, ["2026-12-02"]);
+  assert.equal(incomplete.complete, false);
+});
+
+test("actual uses matching cumulative billing and does not sum snapshots or future month-end rows", () => {
+  const reports = [parse({ start: "2026-12-01", end: "2026-12-17", bytes: 10e9 })];
+  const rows = calculateActualMonthly(billing, [...daily,
+    { ...daily[0], usageDate: "2026-12-15", value: 70 },
+    { ...daily[0], usageDate: "2026-12-31", value: 100 }], reports, { rows: [] });
+  assert.equal(rows[0].usageGb, 80);
+  assert.equal(rows[0].billingUsageGb, 100);
+  assert.equal(rows[0].calculationBillingUsageGb, 90);
+  assert.equal(rows[0].trafficPeriodEnd, "2026-12-17");
+  const again = calculateActualMonthly(rows, daily, reports, { rows: [] });
+  assert.equal(again[0].usageGb, 80);
+  assert.equal(again[0].billingUsageGb, 100);
+  assert.throws(() => calculateActualMonthly(billing, daily,
+    [parse({ start: "2026-12-01", end: "2026-12-17", bytes: 200e9 })], { rows: [] }), /exceeds/);
+});
+
+test("missing 403 days do not produce a misleading actual or full YTD total", () => {
+  const rows = calculateActualMonthly(billing, daily, [parse()], { rows: [] });
+  assert.equal(rows[0].usageGb, null);
+  assert.equal(rows[0].trafficStatus, "pending-attack-data");
+  assert.equal(rows[0].attackCoverage.coveredDays, 1);
+  const totals = summarizeActualTraffic([
+    { reportMonth: "2025-12", actualTrafficGb: 999 },
+    { reportMonth: "2026-11", actualTrafficGb: 50, billingUsageGb: 60, attackTrafficGb: 10 },
+    ...rows,
+    { reportMonth: "2027-01", actualTrafficGb: 999 },
+  ], "2026-12-17");
+  assert.equal(totals.ytdActualTrafficGb, 50);
+  assert.deepEqual(totals.pendingMonths, ["2026-12"]);
+  assert.equal(totals.confirmedThroughMonth, "2026-11");
+});
+
+test("workbook history replaces old manual September correction and preserves the January start", () => {
+  const rows = calculateActualMonthly(history.rows.map((row) => ({ reportMonth: row.reportMonth,
+    usageGb: 999, usageCorrection: { reportedUsageGb: 1000 } })), [], [], history);
+  near(rows.reduce((sum, row) => sum + row.usageGb, 0), 34491.07153069302);
+  near(rows.find((row) => row.reportMonth === "2026-09").usageGb, 4049.309067039023);
+  assert.equal(rows[0].trafficPeriodStart, "2026-01-19");
+  assert.equal(rows[0].usageCorrection, undefined);
+});
+
+test("generator preserves history and 403 ledger across a new billing import", () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "komdigi-actual-"));
   try {
     const output = path.join(directory, "usage.json");
     const summary = path.join(directory, "Summary-2026-09-30.csv");
-    const existing = JSON.parse(
-      fs.readFileSync(new URL("../public/data/komdigi-usage.json", import.meta.url), "utf8"),
-    );
+    const existing = {
+      monthly: [...history.rows.map((row) => ({ reportMonth: row.reportMonth, usageGb: 999 })), ...billing],
+      dailyUsage: daily,
+      cpCode: [{ reportMonth: "2026-12", cpCode: "123", cpName: "example.com", usageGb: 10 }],
+      attackReports: [parse()],
+    };
     fs.writeFileSync(output, JSON.stringify(existing));
     fs.writeFileSync(summary, "report month,usage gb\n2026-09,143430.522\n");
     const generate = (args = []) => {
-      execFileSync(process.execPath, [
-        new URL("./generate-dashboard-data.mjs", import.meta.url).pathname,
-        "--existing", output, "--out", output, ...args,
-      ]);
-      return JSON.parse(fs.readFileSync(output, "utf8"));
+      execFileSync(process.execPath, [new URL("./generate-dashboard-data.mjs", import.meta.url).pathname,
+        "--existing", output, "--out", output, ...args]);
+      return JSON.parse(fs.readFileSync(output));
     };
     generate(["--summary", summary]);
     const result = generate();
-    const september = result.monthly.find((row) => row.reportMonth === "2026-09");
-    assert.equal(september.usageGb, 4049);
-    assert.equal(september.usageCorrection.reportedUsageGb, 143430.522);
-    assert.match(september.usageCorrection.reason, /attack traffic/);
-    assert.deepEqual(
-      result.monthly.filter((row) => row.reportMonth !== "2026-09"),
-      existing.monthly.filter((row) => row.reportMonth !== "2026-09"),
-    );
-    assert.deepEqual(result.dailyUsage, existing.dailyUsage);
+    near(result.monthly.find((row) => row.reportMonth === "2026-09").usageGb, 4049.309067039023);
+    near(summarizeActualTraffic(result.monthly, "2026-12-17").ytdActualTrafficGb, 34491.07153069302);
+    assert.deepEqual(result.attackReports, existing.attackReports || []);
     assert.deepEqual(result.cpCode, existing.cpCode);
-    const quota = calculateQuota(result.customer, result.monthly, result.asOfDate);
-    const expectedYtd = existing.monthly.reduce(
-      (sum, row) => sum + (row.reportMonth === "2026-09" ? 4049 : row.usageGb), 0,
-    );
-    assert.equal(quota.ytdUsageGb, expectedYtd);
-    assert.equal(quota.remainingQuotaGb, quota.annualQuotaGb - expectedYtd);
-  } finally {
-    fs.rmSync(directory, { recursive: true, force: true });
-  }
+  } finally { fs.rmSync(directory, { recursive: true, force: true }); }
+});
+
+test("Telegram reports actual traffic and pending coverage without any quota language", () => {
+  const rows = calculateActualMonthly([...history.rows.map((row) => ({ reportMonth: row.reportMonth })), ...billing], daily, [parse()], history);
+  const data = { asOfDate: "2026-12-17", monthly: rows, cpCode: [] };
+  const text = buildMessage(data, "https://example.com/");
+  assert.match(text, /34,491.07 GB/);
+  assert.match(text, /Pending 403 reports/);
+  assert.doesNotMatch(text, /quota|allocation|remaining|46 TB|controlled pace/i);
+  const updated = { ...data, monthly: rows.map((row) => ({ ...row, actualTrafficGb: row.actualTrafficGb === null ? 1 : row.actualTrafficGb })) };
+  assert.notEqual(notificationFingerprint(data), notificationFingerprint(updated));
 });

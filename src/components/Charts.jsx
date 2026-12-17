@@ -1,19 +1,18 @@
-import { formatGb, formatMonth, integerFmt, numberFmt, percentClass } from "../lib/formatters";
+import { formatGb, formatMonth, integerFmt, numberFmt } from "../lib/formatters";
 
-export function MonthlyUsageChart({ rows, monthlyQuotaGb }) {
-  const maxUsage = Math.max(monthlyQuotaGb, ...rows.map((row) => row.usageGb), 1);
+export function MonthlyUsageChart({ rows }) {
+  const maxUsage = Math.max(...rows.map((row) => row.usageGb || 0), 1);
 
   return (
     <div className="chart" role="img" aria-label="Monthly usage trend chart">
       {rows.map((row) => {
-        const height = Math.max(3, (row.usageGb / maxUsage) * 100);
-        const quotaLine = Math.min(100, (monthlyQuotaGb / maxUsage) * 100);
+        const complete = Number.isFinite(row.usageGb);
+        const height = complete ? Math.max(3, (row.usageGb / maxUsage) * 100) : 0;
 
         return (
           <div className="chart-column" key={row.reportMonth}>
-            <div className="chart-value">{numberFmt.format(row.usageGb)}</div>
+            <div className="chart-value">{complete ? numberFmt.format(row.usageGb) : "Pending"}</div>
             <div className="chart-bar-track">
-              <div className="quota-marker" style={{ bottom: `${quotaLine}%` }} />
               <div className="chart-bar" style={{ height: `${height}%` }} />
             </div>
             <div className="chart-label">{formatMonth(row.reportMonth).split(" ")[0]}</div>
@@ -60,36 +59,33 @@ export function CpCodeBars({ rows }) {
   );
 }
 
-export function MonthlyDetailTable({ rows, monthlyQuotaGb }) {
+export function MonthlyDetailTable({ rows }) {
   return (
     <div className="table-wrap">
-      <table>
+      <table className="monthly-detail-table">
         <thead>
           <tr>
             <th>Month</th>
-            <th>Usage GB</th>
-            <th>Monthly Quota GB</th>
-            <th>Usage vs Quota</th>
-            <th>Hits</th>
-            <th>95/5 Mbps</th>
-            <th>Peak Mbps</th>
+            <th>Actual Traffic GB</th>
+            <th>Billing GB</th>
+            <th>403 Traffic GB</th>
             <th>Status</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => {
-            const pct = monthlyQuotaGb > 0 ? (row.usageGb / monthlyQuotaGb) * 100 : 0;
+            const complete = Number.isFinite(row.usageGb);
             return (
               <tr key={row.reportMonth}>
-                <td>{formatMonth(row.reportMonth)}</td>
-                <td>{numberFmt.format(row.usageGb)}</td>
-                <td>{numberFmt.format(monthlyQuotaGb)}</td>
-                <td className={percentClass(pct)}>{numberFmt.format(pct)}%</td>
-                <td>{integerFmt.format(row.hits || 0)}</td>
-                <td>{numberFmt.format(row.p95Mbps || 0)}</td>
-                <td>{numberFmt.format(row.peakMbps || 0)}</td>
+                <td>{formatMonth(row.reportMonth)}
+                  {row.trafficPeriodStart === "2026-01-19" && <small className="table-note">19–31 Jan</small>}
+                </td>
+                <td><strong>{complete ? numberFmt.format(row.usageGb) : "Pending"}</strong></td>
+                <td>{row.billingUsageGb == null ? "—" : numberFmt.format(row.calculationBillingUsageGb ?? row.billingUsageGb)}</td>
+                <td>{row.attackTrafficGb == null ? "Pending" : numberFmt.format(row.attackTrafficGb)}</td>
                 <td>
-                  <span className="status-pill">{row.dataStatus || "Imported"}</span>
+                  <span className="status-pill">{complete ? "Actual confirmed" : "403 data incomplete"}</span>
+                  {row.attackCoverage && <small className="table-note">{row.attackCoverage.coveredDays}/{row.attackCoverage.requiredDays} days matched</small>}
                 </td>
               </tr>
             );
@@ -111,7 +107,7 @@ export function CpCodeTable({ rows }) {
             <th>CP Code</th>
             <th>Name / Domain</th>
             <th>Month</th>
-            <th>Usage GB</th>
+            <th>Billing GB</th>
             <th>Hits</th>
             <th>Share</th>
           </tr>

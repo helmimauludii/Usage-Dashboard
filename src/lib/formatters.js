@@ -2,6 +2,7 @@ export const numberFmt = new Intl.NumberFormat("en-US", { maximumFractionDigits:
 export const integerFmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 
 export function formatGb(value) {
+  if (value === null || value === undefined) return "Pending";
   return `${numberFmt.format(value || 0)} GB`;
 }
 

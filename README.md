@@ -1,18 +1,43 @@
-# Akamai Usage Monitoring & Quota Tracker
+# Komdigi Akamai Traffic Monitoring
 
-Customer-facing dashboard for monitoring Akamai usage against contracted quota.
+Customer-facing dashboard for billing traffic, response 403 attack traffic, and actual traffic. Quotas, allocations, projections, and remaining balances are not shown in the dashboard or Telegram notifications.
+
+## Actual Traffic
+
+`Actual GB = Billing GB - (response 403 edgeBytesSum / 1,000,000,000)`
+
+- The authoritative January-November 2026 history is transcribed from `Usage 19 Jan 26 to Nov 26.xlsx` into `data/komdigi-traffic-history.json`, retaining source cells and full numeric precision. January covers January 19-31. December's blank inputs and formula-derived zero in the workbook are not imported as actual usage.
+- The prior fixed September override is superseded by the workbook: 143,510.76 GB billing minus 139,461.450932961 GB attack traffic = 4,049.309067039023 GB actual.
+- Daily 403 reports are read from the same IMAP mailbox, subject `Traffic by Hostname`. Only `bytes_by_response` CSVs filtered to 403, grouped by response code, and matching `data/komdigi-attack-scope.json` are accepted. Origin bytes and other error codes are excluded.
+- Report start/end metadata defines the period, in whole Jakarta days; the end is exclusive. Daily and MTD reports are supported within a calendar month. Identical periods are replaced by their newest report; overlapping periods are selected without double counting.
+- Cumulative daily billing snapshots supply a matching completed-day cutoff. Future month-end placeholders and incomplete current-day Summary totals are excluded from the actual calculation. The raw latest billing total remains visible separately.
+- Actual usage stays `null`/Pending when any required 403 date is missing. Confirmed YTD totals exclude pending months and explicitly state their coverage. Zero-byte reports count as received; a missing report never becomes zero traffic.
+- Normalized 403 reports persist in `attackReports` in the dashboard JSON so short email search windows do not lose historical deductions. The collector searches the last 62 days by default to cover month rollover.
+- CP Code breakdowns remain billing traffic: the supplied 403 report is aggregated across CP Codes and cannot support per-CP actual deductions.
+
+To import a local 403 report:
+
+```bash
+npm run data:komdigi -- --existing public/data/komdigi-usage.json \
+  --attack-csv "/path/to/Traffic by Hostname_bytes_by_response_1797524157.csv" \
+  --out public/data/komdigi-usage.json
+```
+
+The scheduled workflow passes a JSON manifest (`--attack-manifest`) of all matching attachments. Existing IMAP and Telegram secrets are reused. Optional repository variables: `AKAMAI_ATTACK_SUBJECT_FILTER` (default `Traffic by Hostname`) and `AKAMAI_ATTACK_SEARCH_SINCE_DAYS` (default `62`). If the Akamai CP Code filter changes, update `data/komdigi-attack-scope.json` to the approved customer scope first.
+
+Runs are scheduled for 08:30, 09:00, 09:30, and 23:45 WIB. Build, commit and deploy precede Telegram, so notification failures cannot prevent publishing traffic data. Manual runs can disable notification with `send_notification=false`. Late 403 changes can trigger an updated notification even if the billing report date is unchanged; unchanged traffic is deduplicated.
 
 ## Current App
 
 The static prototype in `prototype/index.html` has been converted into a maintainable React + Vite app.
 
 Implemented:
-- Executive dashboard with YTD usage, annual quota, remaining quota, utilization, pro-rata quota, current month, and top CP Code.
+- Dashboard with current-month actual traffic, confirmed YTD billing/403/actual totals, monthly history, and CP Code billing detail.
 - Read-only Komdigi customer dashboard powered by `public/data/komdigi-usage.json`.
 - One-time YTD/monthly Summary backfill plus daily Summary merge by month.
 - Daily CSV parsing for current-month cumulative snapshots only, not YTD calculations.
 - CP Code CSV parsing with chart and detail table.
-- Internal customer quota config with Komdigi defaults.
+- Source reconciliation and incomplete-coverage indicators.
 - Validation messages for missing required CSV columns.
 
 ## Run Locally
@@ -50,14 +75,14 @@ Merge rule:
 - Daily usage rows are stored as cumulative snapshots and are not summed into YTD.
 - CP Code rows update the current-month breakdown.
 
-Monthly corrections in `src/data/monthlyCorrections.json` are applied after the Summary merge so scheduled imports cannot overwrite them. September 2026 is corrected to 4,049 GB at the customer's request because of an Akamai Billing discrepancy during high attack traffic. The original reported usage and correction reason are retained in the monthly row's `usageCorrection` field. Daily and CP Code source measurements are not adjusted.
+Authoritative historical billing and attack figures are applied after the Summary merge so routine imports cannot overwrite the supplied reconciliation.
 
 ## Daily Automation
 
 Daily automation is included in `.github/workflows/update-komdigi-data.yml`.
 
 The workflow:
-- runs every day at 08:00 Jakarta time
+- runs at 08:30, 09:00, 09:30, and 23:45 Jakarta time
 - reads the Akamai scheduled-report mailbox over IMAP
 - downloads the latest Summary, Daily usage, and CP Code CSV attachments
 - merges them into `public/data/komdigi-usage.json`
@@ -89,25 +114,6 @@ For local testing after setting the same environment variables:
 npm run fetch:akamai -- --out-root data/raw
 ```
 
-## Internal Customer Config
-
-Use `config.sample.json` as the starting contract configuration. This is internal project configuration, not a customer-facing dashboard input:
-
-```json
-{
-  "customer": {
-    "id": "komdigi",
-    "name": "Komdigi",
-    "contractId": "V-5D9NTHX",
-    "productName": "App & API Protector Plus DSA",
-    "annualQuotaTb": 46,
-    "tbToGbFactor": 1000,
-    "contractStartMonth": "2026-01",
-    "active": true
-  }
-}
-```
-
 ## CSV Inputs
 
 Akamai Control Center > Billing > Scheduled Report sends CSV attachments by email:
@@ -137,17 +143,11 @@ Accepted CP Code CSV fields:
 ## Calculation Rules
 
 - Do not sum cumulative daily usage snapshots.
-- Use Summary CSV rows for monthly totals and YTD usage.
-- Current month usage is the latest available Summary CSV month.
-- Remaining quota = annual quota GB - YTD usage GB.
-- Keep dashboard wording as "Remaining quota"; if usage exceeds quota, show negative remaining quota clearly.
-- Default Komdigi quota is 46 TB/year with 1 TB = 1000 GB unless contract config changes.
+- Use validated historical reconciliation and matching-period billing less 403 edge traffic for actual totals.
+- YTD includes confirmed actual rows in the report's calendar year only.
+- Keep partial months explicit; missing 403 data is not zero traffic.
+- Do not display quota limits, allocation comparisons, or remaining balances.
 
 ## Production Path
 
-Recommended next steps:
-- Add mailbox automation for scheduled Akamai CSV attachments.
-- Run `scripts/generate-dashboard-data.mjs` from a scheduled job or GitHub Action.
-- Commit or publish only `public/data/komdigi-usage.json` to the dashboard deployment.
-- Archive raw CSV files in private storage if audit retention is required.
-- Add authentication or IP allowlisting before sharing the dashboard externally.
+The scheduled workflow reads both report subjects, validates and merges traffic, commits the generated JSON, deploys GitHub Pages, and sends Telegram notifications. Raw attachments stay out of git. Calculation and collector tests run with `npm test` before collection.
