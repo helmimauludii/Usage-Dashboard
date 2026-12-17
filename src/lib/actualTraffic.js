@@ -101,6 +101,20 @@ export function mergeAttackReports(existing, incoming) {
 
 export function attackCoverage(reports, start, end) {
   const candidates = reports.filter((r) => r.periodStart >= start && r.periodEnd <= end);
+  // A newer MTD report can extend beyond the billing cutoff. Its prefix is
+  // exact only when reports fully account for the excluded tail.
+  for (const report of reports.filter((r) => r.periodStart >= start && r.periodStart < end && r.periodEnd > end)) {
+    const sameScope = reports.filter((r) => JSON.stringify(r.cpCodes) === JSON.stringify(report.cpCodes));
+    const tail = attackCoverage(sameScope, end, report.periodEnd);
+    if (!tail.complete) continue;
+    const edgeBytes = report.edgeBytes - tail.edgeBytes;
+    if (edgeBytes < 0) throw new Error("403 tail traffic exceeds the full report total.");
+    candidates.push({ ...report, periodEnd: end, edgeBytes,
+      sourceFiles: [...new Set([report.sourceFile, ...tail.sourceFiles])],
+      derivation: { totalSourceFile: report.sourceFile, excludedPeriodStart: end,
+        excludedPeriodEnd: report.periodEnd, excludedEdgeBytes: tail.edgeBytes },
+    });
+  }
   // Choose a non-overlapping set with maximum day coverage. MTD and daily reports
   // can coexist, but overlapping bytes must never be subtracted twice.
   const best = new Map([[end, { days: 0, reports: [] }]]);
@@ -120,11 +134,13 @@ export function attackCoverage(reports, start, end) {
   }
   const selected = best.get(start) || { days: 0, reports: [] };
   const missingDates = dates.filter((date) => !selected.reports.some((r) => r.periodStart <= date && date < r.periodEnd));
+  const edgeBytes = selected.reports.reduce((sum, r) => sum + r.edgeBytes, 0);
   return {
     periodStart: start, periodEnd: end, coveredDays: selected.days, requiredDays: dates.length,
     missingDates, complete: dates.length > 0 && missingDates.length === 0,
-    attackTrafficGb: selected.reports.reduce((sum, r) => sum + r.edgeBytes, 0) / 1e9,
-    sourceFiles: selected.reports.map((r) => r.sourceFile),
+    edgeBytes, attackTrafficGb: edgeBytes / 1e9,
+    sourceFiles: [...new Set(selected.reports.flatMap((r) => r.sourceFiles || [r.sourceFile]))],
+    derivations: selected.reports.filter((r) => r.derivation).map((r) => r.derivation),
   };
 }
 

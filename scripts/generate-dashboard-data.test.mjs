@@ -71,6 +71,27 @@ test("actual uses matching cumulative billing and does not sum snapshots or futu
     [parse({ start: "2026-12-01", end: "2026-12-17", bytes: 200e9 })], { rows: [] }), /exceeds/);
 });
 
+test("MTD minus a fully covered tail produces the exact billing-period 403 traffic", () => {
+  const total = parse({ start: "2026-12-01", end: "2026-12-17", bytes: 40767562961 });
+  const sixteenth = parse({ start: "2026-12-16", end: "2026-12-17", bytes: 3205040059 });
+  const coverage = attackCoverage([total, sixteenth], "2026-12-01", "2026-12-16");
+  assert.equal(coverage.complete, true);
+  assert.equal(coverage.coveredDays, 15);
+  assert.equal(coverage.edgeBytes, 37562522902);
+  near(coverage.attackTrafficGb, 37.562522902);
+  assert.equal(coverage.derivations[0].excludedEdgeBytes, 3205040059);
+  assert.equal(attackCoverage([total], "2026-12-01", "2026-12-16").complete, false);
+  const result = calculateActualMonthly(billing, [{ ...daily[0], usageDate: "2026-12-15", value: 3234.84 }],
+    [total, sixteenth], { rows: [] });
+  near(result[0].actualTrafficGb, 3197.277477098);
+  const message = buildMessage({ asOfDate: "2026-12-17", monthly: result, cpCode: [] }, "https://example.com/");
+  assert.match(message, /Billing Traffic \(matched\): 3,234.84 GB/);
+  assert.match(message, /3,197.28 GB/);
+  assert.doesNotMatch(message, /Pending/);
+  assert.throws(() => attackCoverage([{ ...total, edgeBytes: 1 }, sixteenth],
+    "2026-12-01", "2026-12-16"), /tail traffic exceeds/);
+});
+
 test("missing 403 days do not produce a misleading actual or full YTD total", () => {
   const rows = calculateActualMonthly(billing, daily, [parse()], { rows: [] });
   assert.equal(rows[0].usageGb, null);

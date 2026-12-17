@@ -33,7 +33,7 @@ export function buildMessage(data, dashboardUrl) {
     "<b>Komdigi Akamai Usage</b>", escapeHtml(date), "",
     `<b>${escapeHtml(formatMonth(current?.reportMonth))} Actual Traffic</b>`,
     `<b>${complete ? escapeHtml(formatGb(current.actualTrafficGb)) : "Pending 403 reports"}</b>`,
-    `Billing Traffic: ${escapeHtml(formatGb(current?.billingUsageGb))}`,
+    `Billing Traffic (matched): ${escapeHtml(formatGb(current?.calculationBillingUsageGb ?? current?.billingUsageGb))}`,
     `403 Traffic (matched): ${escapeHtml(formatGb(current?.attackTrafficGb))}`,
   ];
   if (current?.attackCoverage) {

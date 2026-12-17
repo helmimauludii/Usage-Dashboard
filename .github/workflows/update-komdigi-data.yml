@@ -12,6 +12,9 @@ on:
       - main
     paths:
       - ".github/workflows/update-komdigi-data.yml"
+      - "src/lib/actualTraffic.js"
+      - "data/komdigi-traffic-history.json"
+      - "public/data/komdigi-usage.json"
   schedule:
     # GitHub cron uses UTC. These slots run at 08:30, 09:00, and 09:30 WIB
     # A late slot also collects 403 reports delivered after the morning billing report.

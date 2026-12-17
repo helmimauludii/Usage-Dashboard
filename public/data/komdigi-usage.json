@@ -11,7 +11,7 @@
     "active": true
   },
   "asOfDate": "2026-12-17",
-  "generatedAt": "2026-12-17T16:38:45.668Z",
+  "generatedAt": "2026-12-17T16:42:57.021Z",
   "sourceFiles": [
     "YTD 2026-Summary-2026-07-06.csv",
     "Daily Usage Komdigi-Summary-2026-07-06.csv",
@@ -396,7 +396,8 @@
     "Daily Usage Komdigi-Daily usage-2026-12-17.csv",
     "Daily Usage Komdigi-CP Code data-2026-12-17.csv",
     "Usage 19 Jan 26 to Nov 26.xlsx",
-    "Traffic by Hostname_bytes_by_response_1797524157.csv"
+    "Traffic by Hostname_bytes_by_response_1797524157.csv",
+    "fulldecTraffic by Hostname_bytes_by_response_1797525649.csv"
   ],
   "monthly": [
     {
@@ -632,45 +633,41 @@
     },
     {
       "reportMonth": "2026-12",
-      "usageGb": null,
+      "usageGb": 3197.277477098,
       "hits": 102773007,
       "p95Mbps": 36.19,
       "peakMbps": 104.346,
       "dataStatus": "Collecting Data",
       "sourceFile": "Daily Usage Komdigi-Summary-2026-12-17.csv",
       "reportGeneratedDate": "2026-12-17",
-      "actualTrafficGb": null,
+      "actualTrafficGb": 3197.277477098,
       "billingUsageGb": 3306.642,
       "calculationBillingUsageGb": 3234.84,
-      "attackTrafficGb": null,
-      "trafficStatus": "pending-attack-data",
+      "attackTrafficGb": 37.562522902,
+      "trafficStatus": "complete",
       "trafficPeriodStart": "2026-12-01",
       "trafficPeriodEnd": "2026-12-16",
       "attackCoverage": {
         "periodStart": "2026-12-01",
         "periodEnd": "2026-12-16",
-        "coveredDays": 0,
+        "coveredDays": 15,
         "requiredDays": 15,
-        "missingDates": [
-          "2026-12-01",
-          "2026-12-02",
-          "2026-12-03",
-          "2026-12-04",
-          "2026-12-05",
-          "2026-12-06",
-          "2026-12-07",
-          "2026-12-08",
-          "2026-12-09",
-          "2026-12-10",
-          "2026-12-11",
-          "2026-12-12",
-          "2026-12-13",
-          "2026-12-14",
-          "2026-12-15"
+        "missingDates": [],
+        "complete": true,
+        "edgeBytes": 37562522902,
+        "attackTrafficGb": 37.562522902,
+        "sourceFiles": [
+          "fulldecTraffic by Hostname_bytes_by_response_1797525649.csv",
+          "Traffic by Hostname_bytes_by_response_1797524157.csv"
         ],
-        "complete": false,
-        "attackTrafficGb": 0,
-        "sourceFiles": []
+        "derivations": [
+          {
+            "totalSourceFile": "fulldecTraffic by Hostname_bytes_by_response_1797525649.csv",
+            "excludedPeriodStart": "2026-12-16",
+            "excludedPeriodEnd": "2026-12-17",
+            "excludedEdgeBytes": 3205040059
+          }
+        ]
       }
     }
   ],
@@ -1418,6 +1415,45 @@
   ],
   "attackReports": [
     {
+      "periodStart": "2026-12-01",
+      "periodEnd": "2026-12-17",
+      "responseCode": 403,
+      "edgeBytes": 40767562961,
+      "attackTrafficGb": 40.767562961,
+      "cpCodes": [
+        "1747414",
+        "1754464",
+        "1754487",
+        "1754488",
+        "1754498",
+        "1754504",
+        "1764310",
+        "1771774",
+        "1771784",
+        "1771808",
+        "1773000",
+        "1773666",
+        "1778297",
+        "1778703",
+        "1778878",
+        "1778896",
+        "1778898",
+        "1778899",
+        "1778902",
+        "1778906",
+        "1778914",
+        "1778921",
+        "1778926",
+        "1778927",
+        "1800879",
+        "1804534",
+        "1812627",
+        "1847274"
+      ],
+      "sourceFile": "fulldecTraffic by Hostname_bytes_by_response_1797525649.csv",
+      "reportGeneratedAt": "2026-12-17T16:40:49.000Z"
+    },
+    {
       "periodStart": "2026-12-16",
       "periodEnd": "2026-12-17",
       "responseCode": 403,
@@ -1458,36 +1494,6 @@
     }
   ],
   "ingestionRuns": [
-    {
-      "fileType": "daily-usage",
-      "sourceFile": "Daily Usage Komdigi-Daily usage-2026-12-14.csv",
-      "status": "success",
-      "rowCount": 52
-    },
-    {
-      "fileType": "cp-code",
-      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-14.csv",
-      "status": "success",
-      "rowCount": 18
-    },
-    {
-      "fileType": "backfill-summary",
-      "sourceFile": null,
-      "status": "skipped",
-      "rowCount": 0
-    },
-    {
-      "fileType": "daily-summary",
-      "sourceFile": "Daily Usage Komdigi-Summary-2026-12-14.csv",
-      "status": "success",
-      "rowCount": 1
-    },
-    {
-      "fileType": "daily-usage",
-      "sourceFile": "Daily Usage Komdigi-Daily usage-2026-12-14.csv",
-      "status": "success",
-      "rowCount": 52
-    },
     {
       "fileType": "cp-code",
       "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-14.csv",
@@ -1695,6 +1701,35 @@
       "fileType": "attack-403",
       "status": "no-new-reports",
       "rowCount": 0
+    },
+    {
+      "fileType": "backfill-summary",
+      "sourceFile": null,
+      "status": "skipped",
+      "rowCount": 0
+    },
+    {
+      "fileType": "daily-summary",
+      "sourceFile": null,
+      "status": "skipped",
+      "rowCount": 0
+    },
+    {
+      "fileType": "daily-usage",
+      "sourceFile": null,
+      "status": "skipped",
+      "rowCount": 64
+    },
+    {
+      "fileType": "cp-code",
+      "sourceFile": null,
+      "status": "skipped",
+      "rowCount": 18
+    },
+    {
+      "fileType": "attack-403",
+      "status": "success",
+      "rowCount": 1
     }
   ]
 }
