@@ -13,6 +13,7 @@ on:
     paths:
       - ".github/workflows/update-komdigi-data.yml"
       - "src/lib/actualTraffic.js"
+      - "scripts/send-telegram-notification.mjs"
       - "data/komdigi-traffic-history.json"
       - "public/data/komdigi-usage.json"
   schedule:

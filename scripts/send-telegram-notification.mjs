@@ -30,19 +30,16 @@ export function buildMessage(data, dashboardUrl) {
     day: "2-digit", month: "short", year: "numeric", timeZone: "UTC",
   });
   const lines = [
-    "<b>Komdigi Akamai Usage</b>", escapeHtml(date), "",
+    "<b>Komdigi Akamai Usage</b>", escapeHtml(date),
+    ...(complete ? [`Period: ${escapeHtml(periodLabel(current.trafficPeriodStart, current.trafficPeriodEnd))}`] : []), "",
     `<b>${escapeHtml(formatMonth(current?.reportMonth))} Actual Traffic</b>`,
-    `<b>${complete ? escapeHtml(formatGb(current.actualTrafficGb)) : "Pending 403 reports"}</b>`,
-    `Billing Traffic (matched): ${escapeHtml(formatGb(current?.calculationBillingUsageGb ?? current?.billingUsageGb))}`,
-    `403 Traffic (matched): ${escapeHtml(formatGb(current?.attackTrafficGb))}`,
+    `<b>${complete ? escapeHtml(formatGb(current.actualTrafficGb)) : "Traffic data pending"}</b>`,
+    `Billing Traffic: ${escapeHtml(formatGb(current?.calculationBillingUsageGb ?? current?.billingUsageGb))}`,
+    `Attack Traffic: ${escapeHtml(formatGb(current?.attackTrafficGb))}`,
   ];
-  if (current?.attackCoverage) {
-    lines.push(`403 Coverage: ${current.attackCoverage.coveredDays}/${current.attackCoverage.requiredDays} days`);
-  }
-  if (complete) lines.push(`Period: ${escapeHtml(periodLabel(current.trafficPeriodStart, current.trafficPeriodEnd))}`);
   lines.push("", `<b>YTD Actual Traffic: ${escapeHtml(formatGb(totals.ytdActualTrafficGb))}</b>`);
   if (totals.pendingMonths.length) {
-    lines.push(`Confirmed through ${escapeHtml(formatMonth(totals.confirmedThroughMonth))}; ${escapeHtml(totals.pendingMonths.map(formatMonth).join(", "))} pending`);
+    lines.push(`Through ${escapeHtml(formatMonth(totals.confirmedThroughMonth))}; ${escapeHtml(totals.pendingMonths.map(formatMonth).join(", "))} data pending`);
   }
   if (topCpCodes.length) {
     lines.push("", "<b>Top 3 CP Code (Billing Traffic)</b>");

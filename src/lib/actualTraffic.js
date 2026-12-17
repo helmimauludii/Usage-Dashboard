@@ -8,8 +8,14 @@ export function nextDate(date) {
 
 export function periodLabel(start, end) {
   if (!start || !end) return "Reporting period pending";
-  const lastDay = new Date(Date.parse(`${end}T00:00:00Z`) - DAY).toISOString().slice(0, 10);
-  return `${start} to ${lastDay}`;
+  const firstDay = new Date(`${start}T00:00:00Z`);
+  const lastDay = new Date(Date.parse(`${end}T00:00:00Z`) - DAY);
+  const format = (date, options) => date.toLocaleDateString("en-GB", { ...options, timeZone: "UTC" });
+  const sameYear = firstDay.getUTCFullYear() === lastDay.getUTCFullYear();
+  const sameMonth = sameYear && firstDay.getUTCMonth() === lastDay.getUTCMonth();
+  const first = format(firstDay, { day: "numeric", ...(!sameMonth && { month: "short" }), ...(!sameYear && { year: "numeric" }) });
+  const last = format(lastDay, { day: "numeric", month: "short", year: "numeric" });
+  return `${first}${sameMonth ? "-" : " - "}${last}`;
 }
 
 export function summarizeActualTraffic(rows, asOfDate) {
@@ -22,6 +28,8 @@ export function summarizeActualTraffic(rows, asOfDate) {
     ytdBillingUsageGb: confirmed.reduce((sum, row) => sum + (row.calculationBillingUsageGb ?? row.billingUsageGb), 0),
     ytdAttackTrafficGb: confirmed.reduce((sum, row) => sum + row.attackTrafficGb, 0),
     confirmedThroughMonth: confirmed.at(-1)?.reportMonth,
+    periodStart: confirmed[0]?.trafficPeriodStart,
+    periodEnd: confirmed.at(-1)?.trafficPeriodEnd,
     pendingMonths: monthly.filter((row) => !Number.isFinite(row.actualTrafficGb)).map((row) => row.reportMonth),
   };
 }
@@ -161,16 +169,29 @@ export function calculateActualMonthly(rows, dailyRows, reports, history) {
     const billingUsageGb = row.billingUsageGb ?? usageCorrection?.reportedUsageGb ?? row.usageGb;
     const daily = dailyRows.filter((d) => d.reportMonth === row.reportMonth && d.statisticType === "Bytes" &&
       d.uom === "GB" && d.usageDate < row.reportGeneratedDate && d.usageDate.slice(0, 7) === row.reportMonth);
-    const dates = daily.map((d) => d.usageDate).sort();
+    const dates = [...new Set(daily.map((d) => d.usageDate))].sort();
     const through = dates.at(-1);
     const finalized = row.dataStatus === "Data Finalized";
     const trafficPeriodStart = `${row.reportMonth}-01`;
-    const trafficPeriodEnd = finalized ? monthEnd(row.reportMonth) :
+    let trafficPeriodEnd = finalized ? monthEnd(row.reportMonth) :
       (through ? nextDate(through) : row.trafficPeriodEnd);
-    const calculationBillingUsageGb = finalized ? billingUsageGb : (through ?
+    let calculationBillingUsageGb = finalized ? billingUsageGb : (through ?
       daily.filter((d) => d.usageDate === through).reduce((sum, d) => sum + d.value, 0) :
       row.calculationBillingUsageGb);
-    const coverage = trafficPeriodEnd ? attackCoverage(reports, trafficPeriodStart, trafficPeriodEnd) : null;
+    let coverage = trafficPeriodEnd ? attackCoverage(reports, trafficPeriodStart, trafficPeriodEnd) : null;
+    // Billing and attack reports can arrive at different times. Keep the latest
+    // fully supported period visible while newer reporting days are incomplete.
+    if (!coverage?.complete && !finalized) {
+      for (const date of [...dates].reverse().slice(1)) {
+        const candidateEnd = nextDate(date);
+        const candidateCoverage = attackCoverage(reports, trafficPeriodStart, candidateEnd);
+        if (!candidateCoverage.complete) continue;
+        trafficPeriodEnd = candidateEnd;
+        calculationBillingUsageGb = daily.filter((d) => d.usageDate === date).reduce((sum, d) => sum + d.value, 0);
+        coverage = candidateCoverage;
+        break;
+      }
+    }
     const complete = Boolean(coverage?.complete && Number.isFinite(calculationBillingUsageGb));
     const actualTrafficGb = complete ? calculationBillingUsageGb - coverage.attackTrafficGb : null;
     if (actualTrafficGb !== null && actualTrafficGb < 0) {

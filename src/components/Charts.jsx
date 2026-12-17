@@ -1,4 +1,5 @@
 import { formatGb, formatMonth, integerFmt, numberFmt } from "../lib/formatters";
+import { periodLabel } from "../lib/actualTraffic";
 
 export function MonthlyUsageChart({ rows }) {
   const maxUsage = Math.max(...rows.map((row) => row.usageGb || 0), 1);
@@ -68,7 +69,7 @@ export function MonthlyDetailTable({ rows }) {
             <th>Month</th>
             <th>Actual Traffic GB</th>
             <th>Billing GB</th>
-            <th>403 Traffic GB</th>
+            <th>Attack Traffic GB</th>
             <th>Status</th>
           </tr>
         </thead>
@@ -78,14 +79,13 @@ export function MonthlyDetailTable({ rows }) {
             return (
               <tr key={row.reportMonth}>
                 <td>{formatMonth(row.reportMonth)}
-                  {row.trafficPeriodStart === "2026-01-19" && <small className="table-note">19–31 Jan</small>}
+                  {row.trafficPeriodStart && <small className="table-note">{periodLabel(row.trafficPeriodStart, row.trafficPeriodEnd)}</small>}
                 </td>
                 <td><strong>{complete ? numberFmt.format(row.usageGb) : "Pending"}</strong></td>
                 <td>{row.billingUsageGb == null ? "—" : numberFmt.format(row.calculationBillingUsageGb ?? row.billingUsageGb)}</td>
                 <td>{row.attackTrafficGb == null ? "Pending" : numberFmt.format(row.attackTrafficGb)}</td>
                 <td>
-                  <span className="status-pill">{complete ? "Actual confirmed" : "403 data incomplete"}</span>
-                  {row.attackCoverage && <small className="table-note">{row.attackCoverage.coveredDays}/{row.attackCoverage.requiredDays} days matched</small>}
+                  <span className="status-pill">{complete ? "Available" : "Data pending"}</span>
                 </td>
               </tr>
             );

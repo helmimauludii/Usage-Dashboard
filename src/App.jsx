@@ -53,9 +53,8 @@ export default function App() {
   const complete = Number.isFinite(current?.actualTrafficGb);
   const coverage = current?.attackCoverage;
   const period = periodLabel(current?.trafficPeriodStart, current?.trafficPeriodEnd);
-  const confirmedNote = `Confirmed through ${formatMonth(totals.confirmedThroughMonth)}`;
+  const confirmedNote = periodLabel(totals.periodStart, totals.periodEnd);
   const pendingNote = totals.pendingMonths.length ? `${totals.pendingMonths.map(formatMonth).join(", ")} pending` : "";
-  const ytdStart = monthly.find((row) => row.reportMonth.startsWith(data.asOfDate.slice(0, 4)))?.trafficPeriodStart;
   const cpCodeDate = cpCodes[0]?.reportGeneratedDate;
   const cpCodeTotal = cpCodes.reduce((sum, row) => sum + row.usageGb, 0);
   const filteredCpCodes = cpCodes.filter((row) => `${row.cpCode} ${row.cpName}`.toLowerCase().includes(cpCodeFilter.toLowerCase().trim()));
@@ -90,21 +89,18 @@ export default function App() {
               <div className="label">Current Month Actual Traffic</div>
               <h2>{formatMonth(current?.reportMonth)}</h2>
               <div className={`hero-metric${complete ? "" : " traffic-pending"}`}>{formatGb(current?.actualTrafficGb)}</div>
-              <p>{complete ? period : "Waiting for complete 403 reports for the matching billing period."}</p>
+              <p>{complete ? period : "Traffic data is being updated."}</p>
             </div>
             <dl className="traffic-breakdown">
-              <div><dt>Latest Billing Traffic</dt><dd>{formatGb(current?.billingUsageGb)}</dd></div>
-              <div><dt>Billing for Calculation</dt><dd>{formatGb(current?.calculationBillingUsageGb ?? current?.billingUsageGb)}</dd></div>
-              <div><dt>403 Traffic (Matched Period)</dt><dd>{formatGb(current?.attackTrafficGb)}</dd></div>
-              <div><dt>403 Coverage</dt><dd>{coverage ? `${coverage.coveredDays}/${coverage.requiredDays} days` : "Confirmed"}</dd></div>
-              <p>{period}</p>
+              <div><dt>Billing Traffic</dt><dd>{formatGb(current?.calculationBillingUsageGb ?? current?.billingUsageGb)}</dd></div>
+              <div><dt>Attack Traffic</dt><dd>{formatGb(current?.attackTrafficGb)}</dd></div>
             </dl>
           </section>
 
           <section className="traffic-summary-grid">
-            <KpiCard label="YTD Actual Traffic" value={formatGb(totals.ytdActualTrafficGb)} subtext={`${confirmedNote}${pendingNote ? `; ${pendingNote}` : ""}. Period starts ${ytdStart || "pending"}.`} />
+            <KpiCard label="YTD Actual Traffic" value={formatGb(totals.ytdActualTrafficGb)} subtext={`${confirmedNote}${pendingNote ? `; ${pendingNote}` : ""}`} />
             <KpiCard label="YTD Billing Traffic" value={formatGb(totals.ytdBillingUsageGb)} subtext={confirmedNote} />
-            <KpiCard label="YTD 403 Traffic Excluded" value={formatGb(totals.ytdAttackTrafficGb)} subtext="Same confirmed periods as YTD actual traffic." />
+            <KpiCard label="YTD Attack Traffic" value={formatGb(totals.ytdAttackTrafficGb)} subtext={confirmedNote} />
           </section>
 
           <section className="panel">
@@ -115,7 +111,7 @@ export default function App() {
           <section className="panel">
             <div className="panel-header"><div><div className="label">Monthly Detail</div><h2>Billing, attack and actual traffic</h2></div></div>
             <MonthlyDetailTable rows={monthly} />
-            <p className="panel-subtitle traffic-table-note">Actual traffic = Billing traffic − 403 edge traffic. Pending months are excluded from confirmed YTD totals.</p>
+            <p className="panel-subtitle traffic-table-note">Actual traffic = Billing traffic − Attack traffic (403).</p>
           </section>
         </>}
 
@@ -154,12 +150,13 @@ export default function App() {
             <div><strong>{reports.length}</strong><span>403 reporting periods</span></div>
             <div><strong>{totals.pendingMonths.length}</strong><span>Months awaiting 403 data</span></div>
           </div>
-          <div className="logic-note"><AlertTriangle size={18} /><p>Actual traffic uses billing and response 403 edge traffic for matching periods. Overlapping daily and month-to-date 403 reports are counted once.</p></div>
+          <div className="logic-note"><AlertTriangle size={18} /><p>Actual traffic excludes edge traffic with HTTP response code 403.</p></div>
           <div className="pipeline-card"><CalendarClock size={18} /><div>
-            <strong>403 Coverage</strong>
-            <span>{coverage ? `${coverage.coveredDays}/${coverage.requiredDays} days matched for ${period}.` : "Historical periods confirmed from the supplied workbook."}</span>
+            <strong>Traffic Period</strong>
+            <span>{coverage ? `${period}: ${complete ? "Available" : "Data pending"}.` : "Historical traffic from the supplied workbook."}</span>
             {coverage?.missingDates.length > 0 && <span>Missing dates: {coverage.missingDates.join(", ")}</span>}
             {latestAttack && <span>Latest received period: {periodLabel(reports.find((row) => row.periodEnd === latestAttack).periodStart, latestAttack)}</span>}
+            <span>Latest billing summary: {formatGb(current?.billingUsageGb)}</span>
           </div></div>
           <div className="source-list"><div className="label">Source Files</div><p>{(data.sourceFiles || []).join(", ")}</p></div>
         </section>}

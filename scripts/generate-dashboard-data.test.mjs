@@ -85,7 +85,7 @@ test("MTD minus a fully covered tail produces the exact billing-period 403 traff
     [total, sixteenth], { rows: [] });
   near(result[0].actualTrafficGb, 3197.277477098);
   const message = buildMessage({ asOfDate: "2026-12-17", monthly: result, cpCode: [] }, "https://example.com/");
-  assert.match(message, /Billing Traffic \(matched\): 3,234.84 GB/);
+  assert.match(message, /Billing Traffic: 3,234.84 GB/);
   assert.match(message, /3,197.28 GB/);
   assert.doesNotMatch(message, /Pending/);
   assert.throws(() => attackCoverage([{ ...total, edgeBytes: 1 }, sixteenth],
@@ -149,8 +149,34 @@ test("Telegram reports actual traffic and pending coverage without any quota lan
   const data = { asOfDate: "2026-12-17", monthly: rows, cpCode: [] };
   const text = buildMessage(data, "https://example.com/");
   assert.match(text, /34,491.07 GB/);
-  assert.match(text, /Pending 403 reports/);
-  assert.doesNotMatch(text, /quota|allocation|remaining|46 TB|controlled pace/i);
+  assert.match(text, /Traffic data pending/);
+  assert.doesNotMatch(text, /quota|allocation|remaining|46 TB|controlled pace|matched|coverage|\d+\/\d+ days/i);
   const updated = { ...data, monthly: rows.map((row) => ({ ...row, actualTrafficGb: row.actualTrafficGb === null ? 1 : row.actualTrafficGb })) };
   assert.notEqual(notificationFingerprint(data), notificationFingerprint(updated));
+});
+
+test("production message advances to the 40.77 GB report only when billing covers December 16", () => {
+  const reports = [parse({ start: "2026-12-01", end: "2026-12-17", bytes: 40767562961 })];
+  const rows = calculateActualMonthly([{ reportMonth: "2026-12", usageGb: 3306.642,
+    reportGeneratedDate: "2026-12-18", dataStatus: "Collecting Data" }],
+    [{ ...daily[0], usageDate: "2026-12-16", value: 3306.642 }], reports, { rows: [] });
+  near(rows[0].attackTrafficGb, 40.767562961);
+  near(rows[0].actualTrafficGb, 3265.874437039);
+  const text = buildMessage({ asOfDate: "2026-12-18", monthly: rows, cpCode: [] }, "https://example.com/");
+  assert.match(text, /Period: 1-16 Dec 2026/);
+  assert.match(text, /Attack Traffic: 40.77 GB/);
+  assert.match(text, /3,265.87 GB/);
+  assert.doesNotMatch(text, /matched|coverage|\d+\/\d+ days/i);
+});
+
+test("a later billing report retains the latest complete actual period while attack data catches up", () => {
+  const reports = [parse({ start: "2026-12-01", end: "2026-12-17", bytes: 40767562961 })];
+  const rows = calculateActualMonthly([{ reportMonth: "2026-12", usageGb: 3500,
+    reportGeneratedDate: "2026-12-19", dataStatus: "Collecting Data" }], [
+      { ...daily[0], usageDate: "2026-12-16", value: 3306.642 },
+      { ...daily[0], usageDate: "2026-12-17", value: 3400 },
+    ], reports, { rows: [] });
+  near(rows[0].actualTrafficGb, 3265.874437039);
+  assert.equal(rows[0].trafficPeriodEnd, "2026-12-17");
+  assert.equal(rows[0].billingUsageGb, 3500);
 });
