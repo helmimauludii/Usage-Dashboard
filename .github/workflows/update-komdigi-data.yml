@@ -28,6 +28,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
+  actions: read
   contents: write
   pages: write
   id-token: write
@@ -101,6 +102,11 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+
+      - name: Wait for Pages artifact availability
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/wait-for-pages-artifact.mjs
 
       - name: Deploy to GitHub Pages
         uses: actions/deploy-pages@v4
