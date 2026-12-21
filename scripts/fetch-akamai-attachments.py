@@ -11,6 +11,8 @@ Optional environment variables:
   AKAMAI_IMAP_MAILBOX         default: INBOX
   AKAMAI_MAIL_SUBJECT_FILTER  default: Daily Usage Komdigi
   AKAMAI_SEARCH_SINCE_DAYS    default: 3
+  AKAMAI_ATTACK_SUBJECT_FILTER  optional extra 403 report subject
+  AKAMAI_ATTACK_SEARCH_SINCE_DAYS  default: 62
 """
 
 from __future__ import annotations
@@ -109,12 +111,21 @@ def attack_metadata(payload: bytes, expected_cp_codes: set[str]) -> dict[str, li
 
 
 def download_attack_reports(client: imaplib.IMAP4_SSL, out_root: Path) -> Path:
-    subject = env("AKAMAI_ATTACK_SUBJECT_FILTER", "Traffic by Hostname")
+    subjects = list(dict.fromkeys([
+        env("AKAMAI_ATTACK_SUBJECT_FILTER", "Error 403 Bytes"),
+        "Error 403 Bytes",
+        "Traffic by Hostname",
+    ]))
     since_days = int(env("AKAMAI_ATTACK_SEARCH_SINCE_DAYS", "62"))
     scope_path = Path(__file__).resolve().parent.parent / "data/komdigi-attack-scope.json"
     expected_cp_codes = set(json.loads(scope_path.read_text())["cpCodes"])
     reports = []
-    for msg_id in search_messages(client, subject, since_days):
+    message_ids = set()
+    for subject in subjects:
+        matches = search_messages(client, subject, since_days)
+        print(f"403 search subject '{subject}': {len(matches)} message(s).", file=sys.stderr)
+        message_ids.update(matches)
+    for msg_id in sorted(message_ids, key=int):
         message = fetch_message(client, msg_id)
         if parseaddr(message.get("From", ""))[1].lower() != "noreply@akamai.com":
             continue

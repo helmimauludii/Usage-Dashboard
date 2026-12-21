@@ -8,7 +8,7 @@ Customer-facing dashboard for billing traffic, response 403 attack traffic, and 
 
 - The authoritative January-November 2026 history is transcribed from `Usage 19 Jan 26 to Nov 26.xlsx` into `data/komdigi-traffic-history.json`, retaining source cells and full numeric precision. January covers January 19-31. December's blank inputs and formula-derived zero in the workbook are not imported as actual usage.
 - The prior fixed September override is superseded by the workbook: 143,510.76 GB billing minus 139,461.450932961 GB attack traffic = 4,049.309067039023 GB actual.
-- Daily 403 reports are read from the same IMAP mailbox, subject `Traffic by Hostname`. Only `bytes_by_response` CSVs filtered to 403, grouped by response code, and matching `data/komdigi-attack-scope.json` are accepted. Origin bytes and other error codes are excluded.
+- Daily 403 reports are read from the same IMAP mailbox, with subjects `Error 403 Bytes` and `Traffic by Hostname`. Both titles are searched, and messages matching multiple searches are processed only once. Only `bytes_by_response` CSVs filtered to 403, grouped by response code, and matching `data/komdigi-attack-scope.json` are accepted. Origin bytes and other error codes are excluded.
 - Report start/end metadata defines the period, in whole Jakarta days; the end is exclusive. Daily and MTD reports are supported within a calendar month. Identical periods are replaced by their newest report; overlapping periods are selected without double counting.
 - If an MTD report extends beyond the billing cutoff, a shorter period can be derived by subtracting reports that fully cover the excluded tail. The exact byte subtraction and all source files are retained in the coverage provenance. No proportional estimates are used.
 - Cumulative daily billing snapshots supply a matching completed-day cutoff. Future month-end placeholders and incomplete current-day Summary totals are excluded from the actual calculation. The raw latest billing total remains visible separately.
@@ -26,7 +26,7 @@ npm run data:komdigi -- --existing public/data/komdigi-usage.json \
   --out public/data/komdigi-usage.json
 ```
 
-The scheduled workflow passes a JSON manifest (`--attack-manifest`) of all matching attachments. Existing IMAP and Telegram secrets are reused. Optional repository variables: `AKAMAI_ATTACK_SUBJECT_FILTER` (default `Traffic by Hostname`) and `AKAMAI_ATTACK_SEARCH_SINCE_DAYS` (default `62`). If the Akamai CP Code filter changes, update `data/komdigi-attack-scope.json` to the approved customer scope first.
+The scheduled workflow passes a JSON manifest (`--attack-manifest`) of all matching attachments. Existing IMAP and Telegram secrets are reused. Optional repository variables: `AKAMAI_ATTACK_SUBJECT_FILTER` (an additional subject; both known titles remain enabled) and `AKAMAI_ATTACK_SEARCH_SINCE_DAYS` (default `62`). If the Akamai CP Code filter changes, update `data/komdigi-attack-scope.json` to the approved customer scope first.
 
 Runs are scheduled for 08:30, 09:00, 09:30, and 23:45 WIB. Build, commit and deploy precede Telegram, so notification failures cannot prevent publishing traffic data. Manual runs can disable notification with `send_notification=false`. Late 403 changes can trigger an updated notification even if the billing report date is unchanged; unchanged traffic is deduplicated.
 

@@ -14,6 +14,8 @@ on:
       - ".github/workflows/update-komdigi-data.yml"
       - "src/lib/actualTraffic.js"
       - "scripts/send-telegram-notification.mjs"
+      - "scripts/fetch-akamai-attachments.py"
+      - "scripts/test_fetch_akamai_attachments.py"
       - "data/komdigi-traffic-history.json"
       - "public/data/komdigi-usage.json"
   schedule:
@@ -70,7 +72,7 @@ jobs:
           AKAMAI_IMAP_MAILBOX: ${{ secrets.AKAMAI_IMAP_MAILBOX }}
           AKAMAI_MAIL_SUBJECT_FILTER: ${{ vars.AKAMAI_MAIL_SUBJECT_FILTER || 'Daily Usage Komdigi' }}
           AKAMAI_SEARCH_SINCE_DAYS: ${{ vars.AKAMAI_SEARCH_SINCE_DAYS || '3' }}
-          AKAMAI_ATTACK_SUBJECT_FILTER: ${{ vars.AKAMAI_ATTACK_SUBJECT_FILTER || 'Traffic by Hostname' }}
+          AKAMAI_ATTACK_SUBJECT_FILTER: ${{ vars.AKAMAI_ATTACK_SUBJECT_FILTER || 'Error 403 Bytes' }}
           AKAMAI_ATTACK_SEARCH_SINCE_DAYS: ${{ vars.AKAMAI_ATTACK_SEARCH_SINCE_DAYS || '62' }}
         run: python3 scripts/fetch-akamai-attachments.py --out-root data/raw
 

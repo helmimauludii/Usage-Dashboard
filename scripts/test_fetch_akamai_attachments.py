@@ -18,6 +18,16 @@ def report_payload(scope=SCOPE):
 
 
 class FetchAttackTests(unittest.TestCase):
+    def report_message(self, title):
+        message = email.message.EmailMessage()
+        message["From"] = "noreply@akamai.com"
+        message["Subject"] = title
+        message["Date"] = "Thu, 17 Dec 2026 16:15:57 +0000"
+        message.set_content("Report ready")
+        message.add_attachment(report_payload(), maintype="text", subtype="csv",
+                               filename=f"{title}_bytes_by_response_1797524157.csv")
+        return message
+
     def test_scope_filter_and_billing_classifier(self):
         self.assertIsNotNone(fetcher.attack_metadata(report_payload(), set(SCOPE)))
         self.assertIsNone(fetcher.attack_metadata(report_payload(["other-customer"]), set(SCOPE)))
@@ -39,6 +49,28 @@ class FetchAttackTests(unittest.TestCase):
             self.assertIn("2026-12-16/attack-403", records[0]["path"])
             self.assertTrue(Path(records[0]["path"]).exists())
             self.assertEqual(records[0]["receivedAt"], "2026-12-17T16:15:57+00:00")
+
+    def test_new_subject_and_old_reports_are_collected_once(self):
+        messages = {b"1": self.report_message("Traffic by Hostname"),
+                    b"2": self.report_message("Error 403 Bytes")}
+        matches = {"Error 403 Bytes": [b"2"], "Traffic by Hostname": [b"1", b"2"]}
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.dict("os.environ", {"AKAMAI_ATTACK_SUBJECT_FILTER": "Traffic by Hostname"}), \
+                 patch.object(fetcher, "search_messages", side_effect=lambda client, subject, days: matches[subject]) as search, \
+                 patch.object(fetcher, "fetch_message", side_effect=lambda client, msg_id: messages[msg_id]) as fetch:
+                records = json.loads(fetcher.download_attack_reports(object(), Path(directory)).read_text())
+            self.assertEqual(len(records), 2)
+            self.assertEqual(search.call_count, 2)
+            self.assertEqual(fetch.call_count, 2)
+            self.assertTrue(any("Error 403 Bytes" in row["path"] for row in records))
+
+    def test_custom_subject_does_not_disable_known_titles(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.dict("os.environ", {"AKAMAI_ATTACK_SUBJECT_FILTER": "Custom report"}), \
+                 patch.object(fetcher, "search_messages", return_value=[]) as search:
+                fetcher.download_attack_reports(object(), Path(directory))
+            self.assertEqual([call.args[1] for call in search.call_args_list],
+                             ["Custom report", "Error 403 Bytes", "Traffic by Hostname"])
 
 
 if __name__ == "__main__":
