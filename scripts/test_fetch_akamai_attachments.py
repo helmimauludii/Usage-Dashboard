@@ -18,6 +18,16 @@ def report_payload(scope=SCOPE):
 
 
 class FetchAttackTests(unittest.TestCase):
+    def test_fetch_does_not_mark_email_as_read(self):
+        class Client:
+            def fetch(self, msg_id, query):
+                self.query = query
+                return "OK", [(b"header", b"Subject: Report\r\n\r\nReport ready")]
+
+        client = Client()
+        self.assertEqual(fetcher.fetch_message(client, b"1")["Subject"], "Report")
+        self.assertEqual(client.query, "(BODY.PEEK[])")
+
     def report_message(self, title):
         message = email.message.EmailMessage()
         message["From"] = "noreply@akamai.com"
@@ -42,6 +52,7 @@ class FetchAttackTests(unittest.TestCase):
                                filename="Traffic by Hostname_bytes_by_response_1797524157.csv")
         with tempfile.TemporaryDirectory() as directory:
             with patch.object(fetcher, "search_messages", return_value=[b"1", b"2"]), \
+                 patch.object(fetcher, "search_akamai_messages", return_value=[]), \
                  patch.object(fetcher, "fetch_message", return_value=message):
                 manifest = fetcher.download_attack_reports(object(), Path(directory))
             records = json.loads(manifest.read_text())
@@ -56,6 +67,7 @@ class FetchAttackTests(unittest.TestCase):
         matches = {"Error 403 Bytes": [b"2"], "Traffic by Hostname": [b"1", b"2"]}
         with tempfile.TemporaryDirectory() as directory:
             with patch.dict("os.environ", {"AKAMAI_ATTACK_SUBJECT_FILTER": "Traffic by Hostname"}), \
+                 patch.object(fetcher, "search_akamai_messages", return_value=[b"1", b"2"]), \
                  patch.object(fetcher, "search_messages", side_effect=lambda client, subject, days: matches[subject]) as search, \
                  patch.object(fetcher, "fetch_message", side_effect=lambda client, msg_id: messages[msg_id]) as fetch:
                 records = json.loads(fetcher.download_attack_reports(object(), Path(directory)).read_text())
@@ -67,10 +79,36 @@ class FetchAttackTests(unittest.TestCase):
     def test_custom_subject_does_not_disable_known_titles(self):
         with tempfile.TemporaryDirectory() as directory:
             with patch.dict("os.environ", {"AKAMAI_ATTACK_SUBJECT_FILTER": "Custom report"}), \
+                 patch.object(fetcher, "search_akamai_messages", return_value=[]), \
                  patch.object(fetcher, "search_messages", return_value=[]) as search:
                 fetcher.download_attack_reports(object(), Path(directory))
             self.assertEqual([call.args[1] for call in search.call_args_list],
                              ["Custom report", "Error 403 Bytes", "Traffic by Hostname"])
+
+    def test_sender_discovery_accepts_valid_csv_without_known_title_or_filename(self):
+        message = self.report_message("Renamed daily report")
+        for part in message.iter_attachments():
+            part.set_param("filename", "scheduled-report.csv", header="Content-Disposition")
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(fetcher, "search_messages", return_value=[]), \
+                 patch.object(fetcher, "search_akamai_messages", return_value=[b"3"]), \
+                 patch.object(fetcher, "fetch_message", return_value=message):
+                records = json.loads(fetcher.download_attack_reports(object(), Path(directory)).read_text())
+            self.assertEqual(len(records), 1)
+            self.assertTrue(records[0]["path"].endswith("scheduled-report.csv"))
+
+    def test_sender_discovery_still_rejects_wrong_customer(self):
+        message = email.message.EmailMessage()
+        message["From"] = "noreply@akamai.com"
+        message.set_content("Report ready")
+        message.add_attachment(report_payload(["other-customer"]), maintype="text", subtype="csv",
+                               filename="scheduled-report.csv")
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(fetcher, "search_messages", return_value=[]), \
+                 patch.object(fetcher, "search_akamai_messages", return_value=[b"4"]), \
+                 patch.object(fetcher, "fetch_message", return_value=message):
+                records = json.loads(fetcher.download_attack_reports(object(), Path(directory)).read_text())
+            self.assertEqual(records, [])
 
 
 if __name__ == "__main__":

@@ -90,8 +90,16 @@ def search_messages(client: imaplib.IMAP4_SSL, subject_filter: str, since_days: 
     return data[0].split()
 
 
+def search_akamai_messages(client: imaplib.IMAP4_SSL, since_days: int) -> list[bytes]:
+    since_date = (dt.date.today() - dt.timedelta(days=since_days)).strftime("%d-%b-%Y")
+    status, data = client.search(None, f'(SINCE "{since_date}" FROM "noreply@akamai.com")')
+    if status != "OK":
+        raise RuntimeError(f"IMAP sender search failed: {status}")
+    return data[0].split()
+
+
 def fetch_message(client: imaplib.IMAP4_SSL, msg_id: bytes) -> email.message.Message:
-    status, data = client.fetch(msg_id, "(RFC822)")
+    status, data = client.fetch(msg_id, "(BODY.PEEK[])")
     if status != "OK":
         raise RuntimeError(f"IMAP fetch failed for message {msg_id!r}: {status}")
     return email.message_from_bytes(data[0][1])
@@ -125,20 +133,29 @@ def download_attack_reports(client: imaplib.IMAP4_SSL, out_root: Path) -> Path:
         matches = search_messages(client, subject, since_days)
         print(f"403 search subject '{subject}': {len(matches)} message(s).", file=sys.stderr)
         message_ids.update(matches)
+    sender_matches = search_akamai_messages(client, since_days)
+    print(f"403 sender search: {len(sender_matches)} Akamai message(s).", file=sys.stderr)
+    message_ids.update(sender_matches)
+    scanned_csvs = 0
     for msg_id in sorted(message_ids, key=int):
         message = fetch_message(client, msg_id)
         if parseaddr(message.get("From", ""))[1].lower() != "noreply@akamai.com":
             continue
         for part in message.walk():
             filename = safe_filename(decode_filename(part.get_filename()))
-            if not filename.lower().endswith(".csv") or "bytes_by_response" not in filename.lower():
+            if not filename.lower().endswith(".csv"):
                 continue
             payload = part.get_payload(decode=True)
             if not payload:
                 continue
-            metadata = attack_metadata(payload, expected_cp_codes)
+            scanned_csvs += 1
+            try:
+                metadata = attack_metadata(payload, expected_cp_codes)
+            except UnicodeDecodeError:
+                metadata = None
             if metadata is None:
-                print(f"Ignoring 403 attachment with a different filter or CP Code scope: {filename}", file=sys.stderr)
+                if "bytes_by_response" in filename.lower() or "403" in filename.lower():
+                    print(f"Ignoring 403 attachment with a different filter or CP Code scope: {filename}", file=sys.stderr)
                 continue
             start = dt.datetime.fromisoformat(metadata["start"][0]).date().isoformat()
             out_dir = out_root / start / "attack-403"
@@ -150,6 +167,7 @@ def download_attack_reports(client: imaplib.IMAP4_SSL, out_root: Path) -> Path:
     manifest = out_root / "attack-403-manifest.json"
     manifest.parent.mkdir(parents=True, exist_ok=True)
     manifest.write_text(json.dumps(reports), encoding="utf-8")
+    print(f"Scanned {scanned_csvs} Akamai CSV attachment(s).", file=sys.stderr)
     print(f"Downloaded {len(reports)} matching Komdigi 403 report(s).", file=sys.stderr)
     return manifest
 
@@ -169,9 +187,14 @@ def main() -> int:
 
     downloaded: dict[str, Path] = {}
 
+    provider = "Gmail" if host.lower() == "imap.gmail.com" else (
+        "Microsoft" if "outlook" in host.lower() or "office365" in host.lower() else "Other IMAP")
+    print(f"IMAP provider: {provider}; reading INBOX: {mailbox.upper() == 'INBOX'}.", file=sys.stderr)
     with imaplib.IMAP4_SSL(host, port) as client:
         client.login(user, password)
-        client.select(mailbox)
+        status, _ = client.select(mailbox, readonly=True)
+        if status != "OK":
+            raise RuntimeError(f"IMAP mailbox selection failed: {status}")
         message_ids = search_messages(client, subject_filter, since_days)
 
         for msg_id in reversed(message_ids):
