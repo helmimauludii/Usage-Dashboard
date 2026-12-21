@@ -180,3 +180,32 @@ test("a later billing report retains the latest complete actual period while att
   assert.equal(rows[0].trafficPeriodEnd, "2026-12-17");
   assert.equal(rows[0].billingUsageGb, 3500);
 });
+
+test("December screenshot backfills match billing periods and combine with later daily emails", () => {
+  const backfill = { ...parse({ start: "2026-12-01", end: "2026-12-21", bytes: 56880000000 }),
+    sourceType: "user-confirmed-screenshot", displayPrecisionGb: 0.01,
+    edgeBytesDerivedFromDisplayedGb: true };
+  const old = parse({ start: "2026-12-01", end: "2026-12-17", bytes: 40767562961 });
+  const month = [{ ...billing[0], reportGeneratedDate: "2026-12-21", usageGb: 4035.298 }];
+  const days = [{ ...daily[0], usageDate: "2026-12-16", value: 3405.058 },
+    { ...daily[0], usageDate: "2026-12-19", value: 3974.774 }];
+  const pending = calculateActualMonthly(month, days, [old, backfill], { rows: [] });
+  assert.equal(pending[0].trafficPeriodEnd, "2026-12-17");
+  const through19 = { ...backfill, periodEnd: "2026-12-20", edgeBytes: 55050000000,
+    attackTrafficGb: 55.05, sourceFile: "December-1-19-screenshot.png" };
+  const current = calculateActualMonthly(month, days, [old, through19, backfill], { rows: [] });
+  near(current[0].actualTrafficGb, 3919.724);
+  assert.equal(current[0].trafficPeriodEnd, "2026-12-20");
+  const message = buildMessage({ asOfDate: "2026-12-21", monthly: current, cpCode: [] }, "https://example.com/");
+  assert.match(message, /Period: 1-19 Dec 2026/);
+  assert.match(message, /Attack Traffic: 55.05 GB/);
+  assert.match(message, /3,919.72 GB/);
+  const matched = calculateActualMonthly(month,
+    [...days, { ...daily[0], usageDate: "2026-12-20", value: 4000 }], [old, through19, backfill], { rows: [] });
+  near(matched[0].actualTrafficGb, 3943.12);
+  assert.equal(matched[0].trafficPeriodEnd, "2026-12-21");
+  const nextDay = parse({ start: "2026-12-21", end: "2026-12-22", bytes: 2e9 });
+  const coverage = attackCoverage([old, through19, backfill, nextDay], "2026-12-01", "2026-12-22");
+  near(coverage.attackTrafficGb, 58.88);
+  assert.equal(coverage.complete, true);
+});

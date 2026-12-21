@@ -60,7 +60,15 @@ jobs:
         run: pnpm test
 
       - name: Capture previous dashboard data
-        run: cp public/data/komdigi-usage.json /tmp/komdigi-usage-before.json
+        env:
+          PREVIOUS_COMMIT: ${{ github.event.before }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            git fetch --no-tags --depth=1 origin "$PREVIOUS_COMMIT"
+            git show "$PREVIOUS_COMMIT:public/data/komdigi-usage.json" > /tmp/komdigi-usage-before.json
+          else
+            cp public/data/komdigi-usage.json /tmp/komdigi-usage-before.json
+          fi
 
       - name: Fetch Akamai CSV attachments
         id: akamai
