@@ -11,7 +11,7 @@
     "active": true
   },
   "asOfDate": "2026-12-24",
-  "generatedAt": "2026-12-24T07:47:31.386Z",
+  "generatedAt": "2026-12-24T08:00:24.249Z",
   "sourceFiles": [
     "YTD 2026-Summary-2026-07-06.csv",
     "Daily Usage Komdigi-Summary-2026-07-06.csv",
@@ -1864,35 +1864,6 @@
     },
     {
       "fileType": "daily-summary",
-      "sourceFile": "Daily Usage Komdigi-Summary-2026-12-21.csv",
-      "status": "success",
-      "rowCount": 1
-    },
-    {
-      "fileType": "daily-usage",
-      "sourceFile": "Daily Usage Komdigi-Daily usage-2026-12-21.csv",
-      "status": "success",
-      "rowCount": 80
-    },
-    {
-      "fileType": "cp-code",
-      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-21.csv",
-      "status": "success",
-      "rowCount": 18
-    },
-    {
-      "fileType": "attack-403",
-      "status": "no-new-reports",
-      "rowCount": 0
-    },
-    {
-      "fileType": "backfill-summary",
-      "sourceFile": null,
-      "status": "skipped",
-      "rowCount": 0
-    },
-    {
-      "fileType": "daily-summary",
       "sourceFile": "Daily Usage Komdigi-Summary-2026-12-22.csv",
       "status": "success",
       "rowCount": 1
@@ -2051,6 +2022,35 @@
     {
       "fileType": "cp-code",
       "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-23.csv",
+      "status": "success",
+      "rowCount": 19
+    },
+    {
+      "fileType": "attack-403",
+      "status": "no-new-reports",
+      "rowCount": 0
+    },
+    {
+      "fileType": "backfill-summary",
+      "sourceFile": null,
+      "status": "skipped",
+      "rowCount": 0
+    },
+    {
+      "fileType": "daily-summary",
+      "sourceFile": "Daily Usage Komdigi-Summary-2026-12-24.csv",
+      "status": "success",
+      "rowCount": 1
+    },
+    {
+      "fileType": "daily-usage",
+      "sourceFile": "Daily Usage Komdigi-Daily usage-2026-12-24.csv",
+      "status": "success",
+      "rowCount": 92
+    },
+    {
+      "fileType": "cp-code",
+      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-24.csv",
       "status": "success",
       "rowCount": 19
     },
