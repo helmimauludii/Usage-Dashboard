@@ -15,8 +15,10 @@ on:
       - "src/lib/actualTraffic.js"
       - "scripts/send-telegram-notification.mjs"
       - "scripts/fetch-akamai-attachments.py"
+      - "scripts/generate-dashboard-data.mjs"
       - "scripts/test_fetch_akamai_attachments.py"
       - "data/komdigi-traffic-history.json"
+      - "data/komdigi-attack-scope.json"
       - "public/data/komdigi-usage.json"
   schedule:
     # GitHub cron uses UTC. These slots run at 08:30, 09:00, and 09:30 WIB

@@ -10,10 +10,11 @@ spec = importlib.util.spec_from_file_location("fetcher", Path(__file__).with_nam
 fetcher = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(fetcher)
 SCOPE = json.loads((Path(__file__).resolve().parent.parent / "data/komdigi-attack-scope.json").read_text())["cpCodes"]
+SCOPE_CONFIG = json.loads((Path(__file__).resolve().parent.parent / "data/komdigi-attack-scope.json").read_text())
 
 
-def report_payload(scope=SCOPE):
-    return ("#METADATA_START\nstart,2026-12-16T00:00:00+07:00\nend,2026-12-17T00:00:00+07:00\n"
+def report_payload(scope=SCOPE, start="2026-12-16", end="2026-12-17"):
+    return (f"#METADATA_START\nstart,{start}T00:00:00+07:00\nend,{end}T00:00:00+07:00\n"
             "groupBy,responseCode\nresponseCode,403\ncpcode," + ",".join(scope) + "\n#METADATA_END\n").encode()
 
 
@@ -42,6 +43,31 @@ class FetchAttackTests(unittest.TestCase):
         self.assertIsNotNone(fetcher.attack_metadata(report_payload(), set(SCOPE)))
         self.assertIsNone(fetcher.attack_metadata(report_payload(["other-customer"]), set(SCOPE)))
         self.assertEqual(fetcher.csv_kind("Daily Usage Komdigi-CP Code data.csv"), "cp-code")
+
+    def test_active_scope_is_explicit_and_date_bounded(self):
+        active = SCOPE_CONFIG["reportScopes"][0]["cpCodes"]
+        self.assertTrue(set(active) < set(SCOPE))
+        current = report_payload(active, "2026-12-21", "2026-12-22")
+        self.assertIsNotNone(fetcher.attack_metadata(current, SCOPE_CONFIG))
+        self.assertIsNotNone(fetcher.attack_metadata(report_payload(), SCOPE_CONFIG))
+        self.assertIsNone(fetcher.attack_metadata(report_payload(active), SCOPE_CONFIG))
+        self.assertIsNone(fetcher.attack_metadata(report_payload(active[:-1], "2026-12-21", "2026-12-22"), SCOPE_CONFIG))
+        self.assertIsNone(fetcher.attack_metadata(report_payload([*active, "other-customer"], "2026-12-21", "2026-12-22"), SCOPE_CONFIG))
+
+    def test_daily_email_with_active_scope_is_saved(self):
+        message = email.message.EmailMessage()
+        message["From"] = "noreply@akamai.com"
+        message["Date"] = "Tue, 22 Dec 2026 23:12:02 +0700"
+        message.set_content("Report ready")
+        message.add_attachment(report_payload(SCOPE_CONFIG["reportScopes"][0]["cpCodes"], "2026-12-21", "2026-12-22"),
+                               maintype="text", subtype="csv", filename="Error 403 Bytes_bytes_by_response_1797894722.csv")
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(fetcher, "search_messages", return_value=[b"5"]), \
+                 patch.object(fetcher, "search_akamai_messages", return_value=[b"5"]), \
+                 patch.object(fetcher, "fetch_message", return_value=message):
+                records = json.loads(fetcher.download_attack_reports(object(), Path(directory)).read_text())
+            self.assertEqual(len(records), 1)
+            self.assertIn("2026-12-21/attack-403", records[0]["path"])
 
     def test_all_daily_reports_saved_in_manifest(self):
         message = email.message.EmailMessage()

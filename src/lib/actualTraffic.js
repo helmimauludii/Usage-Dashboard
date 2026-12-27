@@ -65,7 +65,13 @@ export function parseAttackCsv(text, sourceFile, expectedCpCodes, receivedAt) {
   if (metadata.groupBy?.[0] !== "responseCode" || metadata.responseCode?.join() !== "403") {
     throw new Error("Attack report must be grouped by responseCode and filtered to 403.");
   }
-  if (JSON.stringify(cpCodes) !== JSON.stringify([...expectedCpCodes].sort())) {
+  const allowedScopes = Array.isArray(expectedCpCodes) ? [{ cpCodes: expectedCpCodes }] :
+    [{ cpCodes: expectedCpCodes.cpCodes }, ...(expectedCpCodes.reportScopes || [])];
+  const acceptedScope = allowedScopes.find((scope) =>
+    JSON.stringify(cpCodes) === JSON.stringify([...scope.cpCodes].sort()) &&
+    (!scope.validFrom || periodStart >= scope.validFrom) &&
+    (!scope.validUntil || periodEnd <= scope.validUntil));
+  if (!acceptedScope) {
     throw new Error(`Attack report CP Code scope does not match Komdigi: ${sourceFile}`);
   }
   if (periodStart >= periodEnd || periodEnd > monthEnd(periodStart.slice(0, 7))) {
@@ -93,7 +99,20 @@ export function parseAttackCsv(text, sourceFile, expectedCpCodes, receivedAt) {
     throw new Error("Attack report creation/receipt time is required.");
   }
   return { periodStart, periodEnd, responseCode: 403, edgeBytes, attackTrafficGb: edgeBytes / 1e9,
-    cpCodes, sourceFile, reportGeneratedAt };
+    cpCodes, sourceFile, reportGeneratedAt, ...(acceptedScope.id ? { scopeId: acceptedScope.id } : {}) };
+}
+
+export function validateAttackBillingScope(reports, cpCodeRows, dailyRows) {
+  for (const report of reports.filter((row) => row.scopeId)) {
+    const month = report.periodStart.slice(0, 7);
+    const latestDay = dailyRows.filter((row) => row.reportMonth === month && row.statisticType === "Bytes" &&
+      row.uom === "GB" && row.usageDate < row.reportGeneratedDate).map((row) => row.usageDate).sort().at(-1);
+    if (!latestDay || report.periodEnd < nextDate(latestDay)) continue;
+    const active = cpCodeRows.filter((row) => row.reportMonth === month && row.usageGb > 0);
+    if (!active.length) throw new Error(`Billing CP Code data is required to validate 403 scope for ${month}.`);
+    const missing = [...new Set(active.filter((row) => !report.cpCodes.includes(String(row.cpCode))).map((row) => row.cpCode))];
+    if (missing.length) throw new Error(`403 report excludes billing CP Codes with traffic: ${missing.join(", ")}. Update the scheduled report scope.`);
+  }
 }
 
 export function mergeAttackReports(existing, incoming) {
@@ -175,6 +194,7 @@ export function calculateActualMonthly(rows, dailyRows, reports, history) {
     const trafficPeriodStart = `${row.reportMonth}-01`;
     let trafficPeriodEnd = finalized ? monthEnd(row.reportMonth) :
       (through ? nextDate(through) : row.trafficPeriodEnd);
+    const latestBillingPeriodEnd = trafficPeriodEnd;
     let calculationBillingUsageGb = finalized ? billingUsageGb : (through ?
       daily.filter((d) => d.usageDate === through).reduce((sum, d) => sum + d.value, 0) :
       row.calculationBillingUsageGb);
@@ -202,6 +222,7 @@ export function calculateActualMonthly(rows, dailyRows, reports, history) {
       attackTrafficGb: coverage?.coveredDays ? coverage.attackTrafficGb : null,
       trafficStatus: complete ? "complete" : "pending-attack-data",
       trafficPeriodStart, trafficPeriodEnd: trafficPeriodEnd ?? null, attackCoverage: coverage,
+      pendingTrafficPeriodEnd: latestBillingPeriodEnd !== trafficPeriodEnd ? latestBillingPeriodEnd : null,
     };
   });
 }

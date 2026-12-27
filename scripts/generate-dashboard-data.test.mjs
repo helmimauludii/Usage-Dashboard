@@ -4,10 +4,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { attackCoverage, calculateActualMonthly, mergeAttackReports, parseAttackCsv, summarizeActualTraffic } from "../src/lib/actualTraffic.js";
+import { attackCoverage, calculateActualMonthly, mergeAttackReports, parseAttackCsv, summarizeActualTraffic, validateAttackBillingScope } from "../src/lib/actualTraffic.js";
 import { buildMessage, notificationFingerprint } from "./send-telegram-notification.mjs";
 
 const history = JSON.parse(fs.readFileSync(new URL("../data/komdigi-traffic-history.json", import.meta.url)));
+const scopeConfig = JSON.parse(fs.readFileSync(new URL("../data/komdigi-attack-scope.json", import.meta.url)));
 const cpCodes = ["123", "456"];
 const csv = ({ start = "2026-12-16", end = "2026-12-17", bytes = 3205040059, origin = 84867022, code = 403, scope = cpCodes, empty = false } = {}) => [
   "#METADATA_START", "groupBy,responseCode", `start,${start}T00:00:00+07:00`,
@@ -32,6 +33,37 @@ test("403 parser uses only edge bytes, decimal GB and Jakarta period metadata", 
   assert.throws(() => parse({ start: "2026-11-30", end: "2026-12-02" }), /one calendar month/);
   assert.equal(parse({ empty: true }).edgeBytes, 0);
   assert.throws(() => parseAttackCsv(csv().replace("#DATA_END", ""), "report.csv", cpCodes), /DATA/);
+});
+
+test("approved active scope is accepted only after December 20, never arbitrary customer subsets", () => {
+  const active = scopeConfig.reportScopes[0].cpCodes;
+  const read = (scope, start = "2026-12-21", end = "2026-12-22") => parseAttackCsv(
+    csv({ scope, start, end }), "Error 403 Bytes_bytes_by_response_1797894722.csv", scopeConfig);
+  assert.equal(read(active).scopeId, "active-komdigi-from-2026-12-21");
+  assert.equal(read(scopeConfig.cpCodes).scopeId, undefined);
+  assert.throws(() => read(active, "2026-12-20", "2026-12-21"), /scope/);
+  assert.throws(() => read(active.slice(1)), /scope/);
+  assert.throws(() => read([...active, "other-customer"]), /scope/);
+});
+
+test("active scopes cannot exclude a billing CP Code with non-zero traffic", () => {
+  const report = { ...parse({ start: "2026-12-21", end: "2026-12-22" }), scopeId: "active" };
+  const days = [{ ...daily[0], usageDate: "2026-12-21", reportGeneratedDate: "2026-12-23" }];
+  const cp = [{ reportMonth: "2026-12", cpCode: "123", usageGb: 10 },
+    { reportMonth: "2026-12", cpCode: "999", usageGb: 0 }];
+  assert.doesNotThrow(() => validateAttackBillingScope([report], cp, days));
+  assert.throws(() => validateAttackBillingScope([report], [...cp, { ...cp[1], usageGb: 1 }], days), /999/);
+  assert.throws(() => validateAttackBillingScope([report], [], days), /required/);
+});
+
+test("full-scope backfill and approved daily scope extend actual traffic without overlap", () => {
+  const full = parseAttackCsv(csv({ start: "2026-12-01", end: "2026-12-21", bytes: 56880000000,
+    scope: scopeConfig.cpCodes }), "backfill.csv", scopeConfig, "2026-12-21T09:00:00Z");
+  const day = parseAttackCsv(csv({ start: "2026-12-21", end: "2026-12-22", bytes: 2e9,
+    scope: scopeConfig.reportScopes[0].cpCodes }), "daily.csv", scopeConfig, "2026-12-22T00:00:00Z");
+  const result = attackCoverage([full, day], "2026-12-01", "2026-12-22");
+  assert.equal(result.complete, true);
+  near(result.attackTrafficGb, 58.88);
 });
 
 test("repeated and revised reports replace a period once; old versions cannot overwrite newer ones", () => {
@@ -179,6 +211,9 @@ test("a later billing report retains the latest complete actual period while att
   near(rows[0].actualTrafficGb, 3265.874437039);
   assert.equal(rows[0].trafficPeriodEnd, "2026-12-17");
   assert.equal(rows[0].billingUsageGb, 3500);
+  assert.equal(rows[0].pendingTrafficPeriodEnd, "2026-12-18");
+  const message = buildMessage({ asOfDate: "2026-12-19", monthly: rows, cpCode: [] }, "https://example.com/");
+  assert.match(message, /Newer Actual Traffic is pending attack reports/);
 });
 
 test("December screenshot backfills match billing periods and combine with later daily emails", () => {

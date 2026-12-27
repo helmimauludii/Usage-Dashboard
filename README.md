@@ -26,7 +26,7 @@ npm run data:komdigi -- --existing public/data/komdigi-usage.json \
   --out public/data/komdigi-usage.json
 ```
 
-The scheduled workflow passes a JSON manifest (`--attack-manifest`) of all matching attachments. Existing IMAP and Telegram secrets are reused. Optional repository variables: `AKAMAI_ATTACK_SUBJECT_FILTER` (an additional subject; both known titles remain enabled) and `AKAMAI_ATTACK_SEARCH_SINCE_DAYS` (default `62`). If the Akamai CP Code filter changes, update `data/komdigi-attack-scope.json` to the approved customer scope first.
+The scheduled workflow passes a JSON manifest (`--attack-manifest`) of all matching attachments. Existing IMAP and Telegram secrets are reused. Optional repository variables: `AKAMAI_ATTACK_SUBJECT_FILTER` (an additional subject; both known titles remain enabled) and `AKAMAI_ATTACK_SEARCH_SINCE_DAYS` (default `62`). `data/komdigi-attack-scope.json` allows the original full customer scope and an explicitly approved active scope from December 21, 2026. Arbitrary subsets are rejected. Active-scope reports covering the latest billing date must include every CP Code with non-zero billing traffic; otherwise ingestion stops with an actionable error instead of silently undercounting attack traffic. If the Akamai CP Code filter changes, review and update the approved scope first.
 
 Runs are scheduled for 08:30, 09:00, 09:30, and 23:45 WIB. Build, commit and deploy precede Telegram, so notification failures cannot prevent publishing traffic data. Manual runs can disable notification with `send_notification=false`. Late 403 changes can trigger an updated notification even if the billing report date is unchanged; unchanged traffic is deduplicated.
 

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { defaultCustomer } from "../src/data/sampleData.js";
 import { parseAkamaiCsv } from "../src/lib/csv.js";
-import { calculateActualMonthly, mergeAttackReports, parseAttackCsv } from "../src/lib/actualTraffic.js";
+import { calculateActualMonthly, mergeAttackReports, parseAttackCsv, validateAttackBillingScope } from "../src/lib/actualTraffic.js";
 
 function parseArgs(argv) {
   const args = {};
@@ -80,18 +80,22 @@ const scope = JSON.parse(fs.readFileSync(new URL("../data/komdigi-attack-scope.j
 const attackFiles = args["attack-manifest"] ? JSON.parse(fs.readFileSync(args["attack-manifest"], "utf8")) : [];
 if (args["attack-csv"]) attackFiles.push({ path: args["attack-csv"] });
 const incomingAttackReports = attackFiles.map((file) => parseAttackCsv(
-  fs.readFileSync(file.path, "utf8"), path.basename(file.path), scope.cpCodes, file.receivedAt,
+  fs.readFileSync(file.path, "utf8"), path.basename(file.path), scope, file.receivedAt,
 ));
 const attackReports = mergeAttackReports(existing.attackReports, incomingAttackReports);
 
 const baseMonthlyRows = backfill.rows.length > 0 ? backfill.rows : existing.monthly;
 const dailyRows = dailyUsage.rows.length > 0 ? dailyUsage.rows : existing.dailyUsage;
-const monthly = calculateActualMonthly(
-  mergeByKey(baseMonthlyRows, dailySummary.rows, ["reportMonth"]), dailyRows, attackReports, history,
-).sort((a, b) => a.reportMonth.localeCompare(b.reportMonth));
 const cpCodeRows = mergeByKey(cpCode.rows.length > 0 ? [] : existing.cpCode, cpCode.rows, ["reportMonth", "cpCode", "cpName"]).sort(
   (a, b) => b.usageGb - a.usageGb,
 );
+validateAttackBillingScope(attackReports, cpCodeRows, dailyRows);
+const monthly = calculateActualMonthly(
+  mergeByKey(baseMonthlyRows, dailySummary.rows, ["reportMonth"]), dailyRows, attackReports, history,
+).sort((a, b) => a.reportMonth.localeCompare(b.reportMonth));
+for (const row of monthly.filter((row) => row.pendingTrafficPeriodEnd)) {
+  console.warn(`::warning::Actual traffic for ${row.reportMonth} is behind billing. Check newer 403 reports and their CP Code scope.`);
+}
 const sourceFiles = [...new Set([...existing.sourceFiles, history.sourceFile, ...attackReports.map((r) => r.sourceFile), backfill.sourceFile, dailySummary.sourceFile, dailyUsage.sourceFile, cpCode.sourceFile].filter(Boolean))];
 const ingestionRuns = [
   ...existing.ingestionRuns,

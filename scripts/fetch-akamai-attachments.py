@@ -113,15 +113,30 @@ def read_attack_metadata(payload: bytes) -> dict[str, list[str]] | None:
     return {row[0]: row[1:] for row in csv.reader(io.StringIO(block)) if row}
 
 
-def attack_metadata(payload: bytes, expected_cp_codes: set[str]) -> dict[str, list[str]] | None:
+def attack_metadata(payload: bytes, expected_scope: set[str] | dict) -> dict[str, list[str]] | None:
     metadata = read_attack_metadata(payload)
     if metadata is None:
         return None
     if metadata.get("responseCode") != ["403"] or metadata.get("groupBy") != ["responseCode"]:
         return None
-    if set(metadata.get("cpcode", [])) != expected_cp_codes:
+    actual = set(metadata.get("cpcode", []))
+    if isinstance(expected_scope, set):
+        return metadata if actual == expected_scope else None
+    scopes = [{"cpCodes": expected_scope["cpCodes"]}, *expected_scope.get("reportScopes", [])]
+    try:
+        start = dt.datetime.fromisoformat(metadata["start"][0]).date().isoformat()
+        end = dt.datetime.fromisoformat(metadata["end"][0]).date().isoformat()
+    except (KeyError, IndexError, ValueError):
         return None
-    return metadata
+    for scope in scopes:
+        if actual != set(scope["cpCodes"]):
+            continue
+        if scope.get("validFrom") and start < scope["validFrom"]:
+            continue
+        if scope.get("validUntil") and end > scope["validUntil"]:
+            continue
+        return metadata
+    return None
 
 
 def download_attack_reports(client: imaplib.IMAP4_SSL, out_root: Path) -> Path:
@@ -132,7 +147,8 @@ def download_attack_reports(client: imaplib.IMAP4_SSL, out_root: Path) -> Path:
     ]))
     since_days = int(env("AKAMAI_ATTACK_SEARCH_SINCE_DAYS", "62"))
     scope_path = Path(__file__).resolve().parent.parent / "data/komdigi-attack-scope.json"
-    expected_cp_codes = set(json.loads(scope_path.read_text())["cpCodes"])
+    scope_config = json.loads(scope_path.read_text())
+    expected_cp_codes = set(scope_config["cpCodes"])
     reports = []
     message_ids = set()
     for subject in subjects:
@@ -156,7 +172,7 @@ def download_attack_reports(client: imaplib.IMAP4_SSL, out_root: Path) -> Path:
                 continue
             scanned_csvs += 1
             try:
-                metadata = attack_metadata(payload, expected_cp_codes)
+                metadata = attack_metadata(payload, scope_config)
             except UnicodeDecodeError:
                 metadata = None
             if metadata is None:

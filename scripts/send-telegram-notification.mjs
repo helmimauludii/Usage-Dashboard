@@ -37,6 +37,7 @@ export function buildMessage(data, dashboardUrl) {
     `Billing Traffic: ${escapeHtml(formatGb(current?.calculationBillingUsageGb ?? current?.billingUsageGb))}`,
     `Attack Traffic: ${escapeHtml(formatGb(current?.attackTrafficGb))}`,
   ];
+  if (current?.pendingTrafficPeriodEnd) lines.push("Newer Actual Traffic is pending attack reports.");
   lines.push("", `<b>YTD Actual Traffic: ${escapeHtml(formatGb(totals.ytdActualTrafficGb))}</b>`);
   if (totals.pendingMonths.length) {
     lines.push(`Through ${escapeHtml(formatMonth(totals.confirmedThroughMonth))}; ${escapeHtml(totals.pendingMonths.map(formatMonth).join(", "))} data pending`);
