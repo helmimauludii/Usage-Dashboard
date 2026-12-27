@@ -105,12 +105,18 @@ def fetch_message(client: imaplib.IMAP4_SSL, msg_id: bytes) -> email.message.Mes
     return email.message_from_bytes(data[0][1])
 
 
-def attack_metadata(payload: bytes, expected_cp_codes: set[str]) -> dict[str, list[str]] | None:
+def read_attack_metadata(payload: bytes) -> dict[str, list[str]] | None:
     text = payload.decode("utf-8-sig")
     if "#METADATA_START" not in text or "#METADATA_END" not in text:
         return None
     block = text.split("#METADATA_START", 1)[1].split("#METADATA_END", 1)[0]
-    metadata = {row[0]: row[1:] for row in csv.reader(io.StringIO(block)) if row}
+    return {row[0]: row[1:] for row in csv.reader(io.StringIO(block)) if row}
+
+
+def attack_metadata(payload: bytes, expected_cp_codes: set[str]) -> dict[str, list[str]] | None:
+    metadata = read_attack_metadata(payload)
+    if metadata is None:
+        return None
     if metadata.get("responseCode") != ["403"] or metadata.get("groupBy") != ["responseCode"]:
         return None
     if set(metadata.get("cpcode", [])) != expected_cp_codes:
@@ -156,6 +162,18 @@ def download_attack_reports(client: imaplib.IMAP4_SSL, out_root: Path) -> Path:
             if metadata is None:
                 if "bytes_by_response" in filename.lower() or "403" in filename.lower():
                     print(f"Ignoring 403 attachment with a different filter or CP Code scope: {filename}", file=sys.stderr)
+                    try:
+                        raw = read_attack_metadata(payload)
+                    except UnicodeDecodeError:
+                        raw = None
+                    details = {"metadataPresent": raw is not None}
+                    if raw is not None:
+                        actual_scope = set(raw.get("cpcode", []))
+                        details.update({"groupBy": raw.get("groupBy"), "responseCode": raw.get("responseCode"),
+                                        "missingCpCodes": sorted(expected_cp_codes - actual_scope),
+                                        "extraCpCodes": sorted(actual_scope - expected_cp_codes),
+                                        "periodStart": raw.get("start"), "periodEnd": raw.get("end")})
+                    print(f"403 rejection details: {json.dumps(details, sort_keys=True)}", file=sys.stderr)
                 continue
             start = dt.datetime.fromisoformat(metadata["start"][0]).date().isoformat()
             out_dir = out_root / start / "attack-403"
