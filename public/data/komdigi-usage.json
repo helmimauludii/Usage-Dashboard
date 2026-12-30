@@ -11,7 +11,7 @@
     "active": true
   },
   "asOfDate": "2026-12-30",
-  "generatedAt": "2026-12-30T08:48:03.248Z",
+  "generatedAt": "2026-12-30T23:42:21.620Z",
   "sourceFiles": [
     "YTD 2026-Summary-2026-07-06.csv",
     "Daily Usage Komdigi-Summary-2026-07-06.csv",
@@ -447,7 +447,8 @@
     "Error 403 Bytes_bytes_by_response_1798585921.csv",
     "Daily Usage Komdigi-Summary-2026-12-30.csv",
     "Daily Usage Komdigi-Daily usage-2026-12-30.csv",
-    "Daily Usage Komdigi-CP Code data-2026-12-30.csv"
+    "Daily Usage Komdigi-CP Code data-2026-12-30.csv",
+    "Error 403 Bytes_bytes_by_response_1798672321.csv"
   ],
   "monthly": [
     {
@@ -2375,6 +2376,36 @@
       "sourceFile": "Error 403 Bytes_bytes_by_response_1798585921.csv",
       "reportGeneratedAt": "2026-12-29T23:12:01.000Z",
       "scopeId": "active-komdigi-from-2026-12-21"
+    },
+    {
+      "periodStart": "2026-12-30",
+      "periodEnd": "2026-12-31",
+      "responseCode": 403,
+      "edgeBytes": 620684285,
+      "attackTrafficGb": 0.620684285,
+      "cpCodes": [
+        "1754464",
+        "1754487",
+        "1754488",
+        "1764310",
+        "1771774",
+        "1771808",
+        "1773000",
+        "1773666",
+        "1778297",
+        "1778899",
+        "1778902",
+        "1778906",
+        "1778914",
+        "1778927",
+        "1800879",
+        "1804534",
+        "1812627",
+        "1847274"
+      ],
+      "sourceFile": "Error 403 Bytes_bytes_by_response_1798672321.csv",
+      "reportGeneratedAt": "2026-12-30T23:12:01.000Z",
+      "scopeId": "active-komdigi-from-2026-12-21"
     }
   ],
   "ingestionRuns": [
@@ -2434,35 +2465,6 @@
     {
       "fileType": "attack-403",
       "status": "success",
-      "rowCount": 7
-    },
-    {
-      "fileType": "backfill-summary",
-      "sourceFile": null,
-      "status": "skipped",
-      "rowCount": 0
-    },
-    {
-      "fileType": "daily-summary",
-      "sourceFile": "Daily Usage Komdigi-Summary-2026-12-28.csv",
-      "status": "success",
-      "rowCount": 1
-    },
-    {
-      "fileType": "daily-usage",
-      "sourceFile": "Daily Usage Komdigi-Daily usage-2026-12-28.csv",
-      "status": "success",
-      "rowCount": 108
-    },
-    {
-      "fileType": "cp-code",
-      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-28.csv",
-      "status": "success",
-      "rowCount": 19
-    },
-    {
-      "fileType": "attack-403",
-      "status": "success",
       "rowCount": 8
     },
     {
@@ -2609,6 +2611,35 @@
       "fileType": "attack-403",
       "status": "success",
       "rowCount": 9
+    },
+    {
+      "fileType": "backfill-summary",
+      "sourceFile": null,
+      "status": "skipped",
+      "rowCount": 0
+    },
+    {
+      "fileType": "daily-summary",
+      "sourceFile": "Daily Usage Komdigi-Summary-2026-12-30.csv",
+      "status": "success",
+      "rowCount": 1
+    },
+    {
+      "fileType": "daily-usage",
+      "sourceFile": "Daily Usage Komdigi-Daily usage-2026-12-30.csv",
+      "status": "success",
+      "rowCount": 116
+    },
+    {
+      "fileType": "cp-code",
+      "sourceFile": "Daily Usage Komdigi-CP Code data-2026-12-30.csv",
+      "status": "success",
+      "rowCount": 19
+    },
+    {
+      "fileType": "attack-403",
+      "status": "success",
+      "rowCount": 10
     }
   ]
 }
